@@ -1,0 +1,2461 @@
+{
+ "fps": 30,
+ "total": 67.424,
+ "videoEnd": 62.424,
+ "endCard": 62.424,
+ "clips": {
+  "h1": {
+   "video": "v6",
+   "start": 0.25,
+   "dur": 4.18,
+   "parts": [
+    [
+     86.62,
+     90.8,
+     0.0
+    ]
+   ],
+   "crop": [
+    0.04,
+    0.4,
+    0.96,
+    0.71
+   ],
+   "file": "diretor_mrti.mp4",
+   "label": null,
+   "nframes": 125
+  },
+  "c3": {
+   "video": "v2",
+   "start": 7.394,
+   "dur": 4.4,
+   "parts": [
+    [
+     68.3,
+     72.7,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.49,
+    1,
+    0.84
+   ],
+   "file": "lucrei_10_mil.mp4",
+   "label": [
+    "DOR 01",
+    "Lucro"
+   ],
+   "nframes": 132
+  },
+  "c5": {
+   "video": "v6",
+   "start": 11.954,
+   "dur": 3.86,
+   "parts": [
+    [
+     66.3,
+     70.16,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.32,
+    1,
+    0.71
+   ],
+   "file": "processo_trabalhista.mp4",
+   "label": [
+    "DOR 02",
+    "Passivo trabalhista"
+   ],
+   "nframes": 116
+  },
+  "c6": {
+   "video": "v4",
+   "start": 15.974,
+   "dur": 3.18,
+   "parts": [
+    [
+     4.5,
+     7.68,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.3,
+    1,
+    0.69
+   ],
+   "file": "caixa_13_salario.mp4",
+   "label": [
+    "DOR 03",
+    "Caixa"
+   ],
+   "nframes": 95
+  },
+  "t1": {
+   "video": "v5",
+   "start": 19.754,
+   "dur": 2.12,
+   "parts": [
+    [
+     28.5,
+     30.62,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.19,
+    1,
+    0.72
+   ],
+   "file": "mrti.mp4",
+   "label": null,
+   "nframes": 64
+  },
+  "s1": {
+   "video": "v2",
+   "start": 22.674,
+   "dur": 5.98,
+   "parts": [
+    [
+     98.16,
+     104.14,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.49,
+    1,
+    0.84
+   ],
+   "file": "financeiro.mp4",
+   "label": null,
+   "nframes": 179
+  },
+  "s3": {
+   "video": "v5",
+   "start": 29.554,
+   "dur": 4.06,
+   "parts": [
+    [
+     33.66,
+     36.02,
+     0.0
+    ],
+    [
+     38.52,
+     40.22,
+     2.36
+    ]
+   ],
+   "crop": [
+    0,
+    0.19,
+    1,
+    0.72
+   ],
+   "file": "rh.mp4",
+   "label": null,
+   "nframes": 122
+  },
+  "s2": {
+   "video": "v6",
+   "start": 34.754,
+   "dur": 5.56,
+   "parts": [
+    [
+     91.0,
+     93.62,
+     0.0
+    ],
+    [
+     101.74,
+     104.68,
+     2.62
+    ]
+   ],
+   "crop": [
+    0,
+    0.36,
+    1,
+    0.71
+   ],
+   "file": "departamento_pessoal.mp4",
+   "label": null,
+   "nframes": 167
+  },
+  "s4": {
+   "video": "v5",
+   "start": 41.214,
+   "dur": 5.12,
+   "parts": [
+    [
+     55.94,
+     58.32,
+     0.0
+    ],
+    [
+     30.66,
+     33.4,
+     2.38
+    ]
+   ],
+   "crop": [
+    0,
+    0.19,
+    1,
+    0.72
+   ],
+   "file": "consultoria.mp4",
+   "label": null,
+   "nframes": 154
+  },
+  "s5": {
+   "video": "v5",
+   "start": 47.234,
+   "dur": 2.2,
+   "parts": [
+    [
+     42.78,
+     44.98,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.19,
+    1,
+    0.72
+   ],
+   "file": "sistema.mp4",
+   "label": null,
+   "nframes": 66
+  },
+  "oc": {
+   "video": "v5",
+   "start": 52.334,
+   "dur": 5.68,
+   "parts": [
+    [
+     47.3,
+     52.98,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.12,
+    1,
+    0.72
+   ],
+   "file": "mrti_faz_por_voce.mp4",
+   "label": null,
+   "nframes": 170
+  },
+  "c12": {
+   "video": "v6",
+   "start": 58.214,
+   "dur": 3.96,
+   "parts": [
+    [
+     154.7,
+     158.66,
+     0.0
+    ]
+   ],
+   "crop": [
+    0,
+    0.28,
+    1,
+    0.665
+   ],
+   "file": "analise_gratuita.mp4",
+   "label": null,
+   "nframes": 119
+  }
+ },
+ "order": [
+  "c3",
+  "c5",
+  "c6"
+ ],
+ "seq": [
+  "h1",
+  "c3",
+  "c5",
+  "c6",
+  "t1",
+  "s1",
+  "s3",
+  "s2",
+  "s4",
+  "s5",
+  "oc",
+  "c12"
+ ],
+ "sections": [
+  {
+   "key": "s1",
+   "name": "Financeiro",
+   "sub": "A gente assume o seu financeiro.",
+   "tasks": [
+    "Contas a pagar e a receber",
+    "Fluxo de caixa e conciliação bancária",
+    "DRE e relatório mensal de resultado"
+   ],
+   "out": "Você sabe quanto lucrou de verdade, todo mês.",
+   "start": 22.374,
+   "end": 29.254
+  },
+  {
+   "key": "s3",
+   "name": "RH",
+   "sub": "O time certo no lugar certo.",
+   "tasks": [
+    "Recrutamento e seleção",
+    "Cargos e salários",
+    "Benefícios, ponto e clima"
+   ],
+   "out": "Uma equipe que funciona sem você em tudo.",
+   "start": 29.254,
+   "end": 34.454
+  },
+  {
+   "key": "s2",
+   "name": "Departamento pessoal",
+   "sub": "Sua folha certa, do jeito da lei.",
+   "tasks": [
+    "Folha de pagamento, férias e 13º",
+    "Admissões e desligamentos",
+    "Tudo conforme a convenção do sindicato"
+   ],
+   "out": "Menos risco de processo trabalhista.",
+   "start": 34.454,
+   "end": 40.914
+  },
+  {
+   "key": "s4",
+   "name": "Consultoria empresarial",
+   "sub": "Planejamento e processo para crescer.",
+   "tasks": [
+    "Diagnóstico completo da empresa",
+    "Plano estratégico de crescimento",
+    "Processos e organograma"
+   ],
+   "out": "Sua empresa cresce sem depender só de você.",
+   "start": 40.914,
+   "end": 46.934
+  },
+  {
+   "key": "s5",
+   "name": "Sistema de gestão",
+   "sub": "Sua empresa inteira num só sistema.",
+   "tasks": [
+    "Financeiro, RH e vendas integrados",
+    "Implantação e treinamento da equipe",
+    "Suporte e acompanhamento mensal"
+   ],
+   "out": "Números e dados num painel só.",
+   "start": 46.934,
+   "end": 52.134
+  }
+ ],
+ "segments": [
+  {
+   "clip": "h1",
+   "video": "v6",
+   "src_start": 86.62,
+   "src_end": 90.8,
+   "out_start": 0.25,
+   "out_end": 4.43,
+   "local": 0.0
+  },
+  {
+   "clip": "c3",
+   "video": "v2",
+   "src_start": 68.3,
+   "src_end": 72.7,
+   "out_start": 7.394,
+   "out_end": 11.794,
+   "local": 0.0
+  },
+  {
+   "clip": "c5",
+   "video": "v6",
+   "src_start": 66.3,
+   "src_end": 70.16,
+   "out_start": 11.954,
+   "out_end": 15.814,
+   "local": 0.0
+  },
+  {
+   "clip": "c6",
+   "video": "v4",
+   "src_start": 4.5,
+   "src_end": 7.68,
+   "out_start": 15.974,
+   "out_end": 19.154,
+   "local": 0.0
+  },
+  {
+   "clip": "t1",
+   "video": "v5",
+   "src_start": 28.5,
+   "src_end": 30.62,
+   "out_start": 19.754,
+   "out_end": 21.874,
+   "local": 0.0
+  },
+  {
+   "clip": "s1",
+   "video": "v2",
+   "src_start": 98.16,
+   "src_end": 104.14,
+   "out_start": 22.674,
+   "out_end": 28.654,
+   "local": 0.0
+  },
+  {
+   "clip": "s3",
+   "video": "v5",
+   "src_start": 33.66,
+   "src_end": 36.02,
+   "out_start": 29.554,
+   "out_end": 31.914,
+   "local": 0.0
+  },
+  {
+   "clip": "s3",
+   "video": "v5",
+   "src_start": 38.52,
+   "src_end": 40.22,
+   "out_start": 31.914,
+   "out_end": 33.614,
+   "local": 2.36
+  },
+  {
+   "clip": "s2",
+   "video": "v6",
+   "src_start": 91.0,
+   "src_end": 93.62,
+   "out_start": 34.754,
+   "out_end": 37.374,
+   "local": 0.0
+  },
+  {
+   "clip": "s2",
+   "video": "v6",
+   "src_start": 101.74,
+   "src_end": 104.68,
+   "out_start": 37.374,
+   "out_end": 40.314,
+   "local": 2.62
+  },
+  {
+   "clip": "s4",
+   "video": "v5",
+   "src_start": 55.94,
+   "src_end": 58.32,
+   "out_start": 41.214,
+   "out_end": 43.594,
+   "local": 0.0
+  },
+  {
+   "clip": "s4",
+   "video": "v5",
+   "src_start": 30.66,
+   "src_end": 33.4,
+   "out_start": 43.594,
+   "out_end": 46.334,
+   "local": 2.38
+  },
+  {
+   "clip": "s5",
+   "video": "v5",
+   "src_start": 42.78,
+   "src_end": 44.98,
+   "out_start": 47.234,
+   "out_end": 49.434,
+   "local": 0.0
+  },
+  {
+   "clip": "oc",
+   "video": "v5",
+   "src_start": 47.3,
+   "src_end": 52.98,
+   "out_start": 52.334,
+   "out_end": 58.014,
+   "local": 0.0
+  },
+  {
+   "clip": "c12",
+   "video": "v6",
+   "src_start": 154.7,
+   "src_end": 158.66,
+   "out_start": 58.214,
+   "out_end": 62.174,
+   "local": 0.0
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.31,
+   "end": 0.95,
+   "words": [
+    {
+     "w": "você",
+     "s": 0.35,
+     "e": 0.59,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "não",
+     "s": 0.59,
+     "e": 0.79,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "tem",
+     "s": 0.79,
+     "e": 0.95,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 0.91,
+   "end": 1.49,
+   "words": [
+    {
+     "w": "um",
+     "s": 0.95,
+     "e": 1.05,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "RH",
+     "s": 1.05,
+     "e": 1.29,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 1.45,
+   "end": 1.73,
+   "words": [
+    {
+     "w": "você",
+     "s": 1.49,
+     "e": 1.57,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "não",
+     "s": 1.51,
+     "e": 1.63,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "tem",
+     "s": 1.63,
+     "e": 1.73,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 1.69,
+   "end": 2.13,
+   "words": [
+    {
+     "w": "uma",
+     "s": 1.73,
+     "e": 1.85,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "empresa",
+     "s": 1.85,
+     "e": 2.13,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 2.09,
+   "end": 3.59,
+   "words": [
+    {
+     "w": "especializada",
+     "s": 2.13,
+     "e": 2.99,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 2.99,
+     "e": 3.59,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 3.55,
+   "end": 4.61,
+   "words": [
+    {
+     "w": "vai",
+     "s": 3.59,
+     "e": 3.77,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "te",
+     "s": 3.77,
+     "e": 3.89,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "auxiliar",
+     "s": 3.89,
+     "e": 4.31,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 7.414,
+   "end": 8.294,
+   "words": [
+    {
+     "w": "Nossa",
+     "s": 7.454,
+     "e": 7.674,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "lucrei",
+     "s": 7.814,
+     "e": 8.034,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "10",
+     "s": 8.034,
+     "e": 8.294,
+     "key": true,
+     "num": true
+    }
+   ]
+  },
+  {
+   "start": 8.254,
+   "end": 8.574,
+   "words": [
+    {
+     "w": "mil",
+     "s": 8.294,
+     "e": 8.494,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 8.534,
+   "end": 8.934,
+   "words": [
+    {
+     "w": "Não",
+     "s": 8.574,
+     "e": 8.734,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 8.894,
+   "end": 9.554,
+   "words": [
+    {
+     "w": "Você",
+     "s": 8.934,
+     "e": 9.114,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "esqueceu",
+     "s": 9.114,
+     "e": 9.454,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 9.454,
+     "e": 9.554,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 9.514,
+   "end": 9.754,
+   "words": [
+    {
+     "w": "você",
+     "s": 9.554,
+     "e": 9.634,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "tem",
+     "s": 9.614,
+     "e": 9.754,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 9.714,
+   "end": 10.314,
+   "words": [
+    {
+     "w": "funcionário",
+     "s": 9.754,
+     "e": 10.194,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "pra",
+     "s": 10.194,
+     "e": 10.314,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 10.274,
+   "end": 10.854,
+   "words": [
+    {
+     "w": "pagar",
+     "s": 10.314,
+     "e": 10.594,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 10.754,
+     "e": 10.834,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "você",
+     "s": 10.774,
+     "e": 10.854,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 10.814,
+   "end": 11.454,
+   "words": [
+    {
+     "w": "tem",
+     "s": 10.854,
+     "e": 11.014,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "conta",
+     "s": 11.014,
+     "e": 11.274,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "de",
+     "s": 11.274,
+     "e": 11.454,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 11.414,
+   "end": 12.014,
+   "words": [
+    {
+     "w": "luz",
+     "s": 11.454,
+     "e": 11.714,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 11.974,
+   "end": 12.554,
+   "words": [
+    {
+     "w": "você",
+     "s": 12.014,
+     "e": 12.294,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vai",
+     "s": 12.294,
+     "e": 12.414,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "ter",
+     "s": 12.414,
+     "e": 12.554,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 12.514,
+   "end": 13.994,
+   "words": [
+    {
+     "w": "que",
+     "s": 12.554,
+     "e": 12.634,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "pagar",
+     "s": 12.634,
+     "e": 12.974,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "multa",
+     "s": 12.974,
+     "e": 13.694,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 13.974,
+   "end": 15.154,
+   "words": [
+    {
+     "w": "correção",
+     "s": 14.014,
+     "e": 14.434,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "monetária",
+     "s": 14.434,
+     "e": 15.154,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 15.114,
+   "end": 16.034,
+   "words": [
+    {
+     "w": "e",
+     "s": 15.154,
+     "e": 15.374,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "juros",
+     "s": 15.374,
+     "e": 15.794,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 15.994,
+   "end": 17.374,
+   "words": [
+    {
+     "w": "13º",
+     "s": 16.034,
+     "e": 16.514,
+     "key": true,
+     "num": true
+    },
+    {
+     "w": "seu",
+     "s": 16.674,
+     "e": 16.994,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "caixa",
+     "s": 16.994,
+     "e": 17.374,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 17.334,
+   "end": 18.274,
+   "words": [
+    {
+     "w": "está",
+     "s": 17.374,
+     "e": 17.534,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "preparado?",
+     "s": 17.534,
+     "e": 18.174,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 18.234,
+   "end": 19.414,
+   "words": [
+    {
+     "w": "Seu",
+     "s": 18.274,
+     "e": 18.414,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "caixa",
+     "s": 18.414,
+     "e": 18.674,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "aguenta?",
+     "s": 18.674,
+     "e": 19.114,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 19.774,
+   "end": 20.474,
+   "words": [
+    {
+     "w": "E",
+     "s": 19.814,
+     "e": 20.214,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "é",
+     "s": 20.214,
+     "e": 20.314,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "isso",
+     "s": 20.314,
+     "e": 20.474,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 20.434,
+   "end": 21.014,
+   "words": [
+    {
+     "w": "que",
+     "s": 20.474,
+     "e": 20.594,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 20.594,
+     "e": 20.714,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "MRTI",
+     "s": 20.714,
+     "e": 21.014,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 20.974,
+   "end": 21.394,
+   "words": [
+    {
+     "w": "vai",
+     "s": 21.014,
+     "e": 21.154,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "mudar",
+     "s": 21.154,
+     "e": 21.314,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "no",
+     "s": 21.314,
+     "e": 21.394,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 21.354,
+   "end": 22.114,
+   "words": [
+    {
+     "w": "seu",
+     "s": 21.394,
+     "e": 21.474,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "negócio",
+     "s": 21.474,
+     "e": 21.814,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 22.674,
+   "end": 23.254,
+   "words": [
+    {
+     "w": "a",
+     "s": 22.714,
+     "e": 23.054,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "gente",
+     "s": 23.054,
+     "e": 23.134,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vai",
+     "s": 23.134,
+     "e": 23.254,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 23.214,
+   "end": 23.714,
+   "words": [
+    {
+     "w": "descobrir",
+     "s": 23.254,
+     "e": 23.514,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 23.514,
+     "e": 23.654,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "sua",
+     "s": 23.654,
+     "e": 23.733999999999998,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 23.674,
+   "end": 24.374,
+   "words": [
+    {
+     "w": "margem",
+     "s": 23.714,
+     "e": 23.994,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "bruta",
+     "s": 23.994,
+     "e": 24.294,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 24.334,
+   "end": 24.734,
+   "words": [
+    {
+     "w": "a",
+     "s": 24.374,
+     "e": 24.474,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "sua",
+     "s": 24.474,
+     "e": 24.554,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "margem",
+     "s": 24.494,
+     "e": 24.734,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 24.694,
+   "end": 25.874,
+   "words": [
+    {
+     "w": "operacional",
+     "s": 24.734,
+     "e": 25.254,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "e",
+     "s": 25.254,
+     "e": 25.794,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 25.834,
+   "end": 26.514,
+   "words": [
+    {
+     "w": "no",
+     "s": 25.874,
+     "e": 26.174,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "final",
+     "s": 26.174,
+     "e": 26.434,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 26.474,
+   "end": 27.194,
+   "words": [
+    {
+     "w": "sua",
+     "s": 26.514,
+     "e": 26.654,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "margem",
+     "s": 26.654,
+     "e": 26.894,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "líquida",
+     "s": 26.894,
+     "e": 27.194,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 27.154,
+   "end": 27.414,
+   "words": [
+    {
+     "w": "é",
+     "s": 27.194,
+     "e": 27.294,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "o",
+     "s": 27.294,
+     "e": 27.374,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 27.334,
+     "e": 27.414,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 27.374,
+   "end": 28.094,
+   "words": [
+    {
+     "w": "realmente",
+     "s": 27.414,
+     "e": 27.774,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "cai",
+     "s": 27.774,
+     "e": 27.974,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "na",
+     "s": 27.974,
+     "e": 28.094,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 28.054,
+   "end": 28.914,
+   "words": [
+    {
+     "w": "sua",
+     "s": 28.094,
+     "e": 28.234,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "conta",
+     "s": 28.234,
+     "e": 28.614,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 29.574,
+   "end": 30.214,
+   "words": [
+    {
+     "w": "Deixa",
+     "s": 29.614,
+     "e": 29.794,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "essa",
+     "s": 29.794,
+     "e": 29.954,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "parte",
+     "s": 29.954,
+     "e": 30.214,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 30.174,
+   "end": 31.074,
+   "words": [
+    {
+     "w": "comigo",
+     "s": 30.214,
+     "e": 30.474,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "deixa",
+     "s": 30.754,
+     "e": 30.914,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "essa",
+     "s": 30.914,
+     "e": 31.074,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 31.034,
+   "end": 31.994,
+   "words": [
+    {
+     "w": "parte",
+     "s": 31.074,
+     "e": 31.274,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "pra",
+     "s": 31.274,
+     "e": 31.414,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "MRTI",
+     "s": 31.414,
+     "e": 31.874,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 31.954,
+   "end": 32.394,
+   "words": [
+    {
+     "w": "Nós",
+     "s": 31.994,
+     "e": 32.194,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "somos",
+     "s": 32.194,
+     "e": 32.394,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 32.354,
+   "end": 33.254,
+   "words": [
+    {
+     "w": "especialistas",
+     "s": 32.394,
+     "e": 33.254,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 33.214,
+   "end": 33.874,
+   "words": [
+    {
+     "w": "nisso",
+     "s": 33.254,
+     "e": 33.574,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 34.754,
+   "end": 35.794,
+   "words": [
+    {
+     "w": "Aqui",
+     "s": 34.794,
+     "e": 34.994,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "na",
+     "s": 34.994,
+     "e": 35.094,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "MRTI",
+     "s": 35.094,
+     "e": 35.534,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 35.754,
+   "end": 36.294,
+   "words": [
+    {
+     "w": "sempre",
+     "s": 35.794,
+     "e": 36.094,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 36.094,
+     "e": 36.194,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 36.194,
+     "e": 36.294,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 36.254,
+   "end": 37.014,
+   "words": [
+    {
+     "w": "gente",
+     "s": 36.294,
+     "e": 36.373999999999995,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "recebe",
+     "s": 36.354,
+     "e": 36.854,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "uma",
+     "s": 36.854,
+     "e": 37.014,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 36.974,
+   "end": 37.694,
+   "words": [
+    {
+     "w": "empresa",
+     "s": 37.014,
+     "e": 37.374,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 37.414,
+     "e": 37.534,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "gente",
+     "s": 37.534,
+     "e": 37.694,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 37.654,
+   "end": 38.374,
+   "words": [
+    {
+     "w": "vai",
+     "s": 37.694,
+     "e": 37.974,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "e",
+     "s": 37.974,
+     "e": 38.154,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "faz",
+     "s": 38.154,
+     "e": 38.374,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 38.334,
+   "end": 39.174,
+   "words": [
+    {
+     "w": "todo",
+     "s": 38.374,
+     "e": 38.574,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "esse",
+     "s": 38.574,
+     "e": 38.774,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "ajuste",
+     "s": 38.774,
+     "e": 39.174,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 39.134,
+   "end": 39.694,
+   "words": [
+    {
+     "w": "de",
+     "s": 39.174,
+     "e": 39.274,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "acordo",
+     "s": 39.274,
+     "e": 39.534,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "com",
+     "s": 39.534,
+     "e": 39.694,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 39.654,
+   "end": 40.574,
+   "words": [
+    {
+     "w": "as",
+     "s": 39.694,
+     "e": 39.874,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "convenções",
+     "s": 39.874,
+     "e": 40.274,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 41.214,
+   "end": 42.574,
+   "words": [
+    {
+     "w": "A",
+     "s": 41.254,
+     "e": 41.994,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "MRTI",
+     "s": 41.994,
+     "e": 42.374,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "vem",
+     "s": 42.374,
+     "e": 42.574,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 42.534,
+   "end": 42.994,
+   "words": [
+    {
+     "w": "pra",
+     "s": 42.574,
+     "e": 42.714,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "fazer",
+     "s": 42.714,
+     "e": 42.914,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "um",
+     "s": 42.914,
+     "e": 42.994,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 42.954,
+   "end": 43.774,
+   "words": [
+    {
+     "w": "planejamento",
+     "s": 42.994,
+     "e": 43.554,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "Eu",
+     "s": 43.654,
+     "e": 43.774,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 43.734,
+   "end": 44.034,
+   "words": [
+    {
+     "w": "vou",
+     "s": 43.774,
+     "e": 43.854,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "te",
+     "s": 43.854,
+     "e": 43.934,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "dar",
+     "s": 43.934,
+     "e": 44.034,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 43.994,
+   "end": 44.574,
+   "words": [
+    {
+     "w": "uma",
+     "s": 44.034,
+     "e": 44.134,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "coisa",
+     "s": 44.134,
+     "e": 44.314,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "mais",
+     "s": 44.314,
+     "e": 44.574,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 44.534,
+   "end": 45.134,
+   "words": [
+    {
+     "w": "valiosa",
+     "s": 44.574,
+     "e": 44.914,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "do",
+     "s": 44.914,
+     "e": 45.054,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "que",
+     "s": 45.054,
+     "e": 45.134,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 45.094,
+   "end": 45.594,
+   "words": [
+    {
+     "w": "dinheiro",
+     "s": 45.134,
+     "e": 45.394,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "eu",
+     "s": 45.534,
+     "e": 45.614,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vou",
+     "s": 45.554,
+     "e": 45.634,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 45.554,
+   "end": 46.574,
+   "words": [
+    {
+     "w": "te",
+     "s": 45.594,
+     "e": 45.674,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "dar",
+     "s": 45.654,
+     "e": 45.734,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "processo",
+     "s": 45.734,
+     "e": 46.274,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 47.234,
+   "end": 47.454,
+   "words": [
+    {
+     "w": "eu",
+     "s": 47.274,
+     "e": 47.354,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vou",
+     "s": 47.294,
+     "e": 47.374,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "te",
+     "s": 47.374,
+     "e": 47.454,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 47.414,
+   "end": 47.974,
+   "words": [
+    {
+     "w": "dar",
+     "s": 47.454,
+     "e": 47.574,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "números",
+     "s": 47.574,
+     "e": 47.834,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 47.934,
+   "end": 48.114,
+   "words": [
+    {
+     "w": "eu",
+     "s": 47.974,
+     "e": 48.053999999999995,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vou",
+     "s": 47.974,
+     "e": 48.054,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "te",
+     "s": 48.054,
+     "e": 48.134,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 48.074,
+   "end": 48.654,
+   "words": [
+    {
+     "w": "dar",
+     "s": 48.114,
+     "e": 48.254,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "dados",
+     "s": 48.254,
+     "e": 48.554,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 48.614,
+   "end": 48.794,
+   "words": [
+    {
+     "w": "eu",
+     "s": 48.654,
+     "e": 48.734,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vou",
+     "s": 48.654,
+     "e": 48.734,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "te",
+     "s": 48.734,
+     "e": 48.814,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 48.754,
+   "end": 49.634,
+   "words": [
+    {
+     "w": "dar",
+     "s": 48.794,
+     "e": 48.894,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "processo",
+     "s": 48.894,
+     "e": 49.334,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 52.314,
+   "end": 52.994,
+   "words": [
+    {
+     "w": "Eu",
+     "s": 52.354,
+     "e": 52.674,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "vou",
+     "s": 52.674,
+     "e": 52.794,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "fazer",
+     "s": 52.794,
+     "e": 52.994,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 52.954,
+   "end": 53.834,
+   "words": [
+    {
+     "w": "tudo",
+     "s": 52.994,
+     "e": 53.234,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "pra",
+     "s": 53.234,
+     "e": 53.414,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "você",
+     "s": 53.414,
+     "e": 53.694,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 53.794,
+   "end": 54.434,
+   "words": [
+    {
+     "w": "eu",
+     "s": 53.834,
+     "e": 53.934,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "quero",
+     "s": 53.934,
+     "e": 54.154,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "só",
+     "s": 54.154,
+     "e": 54.434,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 54.394,
+   "end": 54.954,
+   "words": [
+    {
+     "w": "que",
+     "s": 54.434,
+     "e": 54.574,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "você",
+     "s": 54.574,
+     "e": 54.774,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "tenha",
+     "s": 54.774,
+     "e": 54.954,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 54.914,
+   "end": 55.974,
+   "words": [
+    {
+     "w": "energia",
+     "s": 54.954,
+     "e": 55.314,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "pra",
+     "s": 55.314,
+     "e": 55.774,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "se",
+     "s": 55.774,
+     "e": 55.974,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 55.934,
+   "end": 56.694,
+   "words": [
+    {
+     "w": "preocupar",
+     "s": 55.974,
+     "e": 56.534,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "com",
+     "s": 56.534,
+     "e": 56.654,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "o",
+     "s": 56.654,
+     "e": 56.734,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 56.654,
+   "end": 57.274,
+   "words": [
+    {
+     "w": "seu",
+     "s": 56.694,
+     "e": 56.794,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "negócio",
+     "s": 56.794,
+     "e": 57.154,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 57.234,
+   "end": 57.594,
+   "words": [
+    {
+     "w": "com",
+     "s": 57.274,
+     "e": 57.354,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "as",
+     "s": 57.354,
+     "e": 57.434,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "suas",
+     "s": 57.434,
+     "e": 57.594,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 57.554,
+   "end": 58.274,
+   "words": [
+    {
+     "w": "vendas",
+     "s": 57.594,
+     "e": 57.974,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 58.254,
+   "end": 59.174,
+   "words": [
+    {
+     "w": "chama",
+     "s": 58.294,
+     "e": 58.534,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 58.534,
+     "e": 58.634,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "MRTI",
+     "s": 58.634,
+     "e": 58.994,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 59.134,
+   "end": 59.794,
+   "words": [
+    {
+     "w": "vamos",
+     "s": 59.174,
+     "e": 59.314,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "ajustar",
+     "s": 59.314,
+     "e": 59.714,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 59.714,
+     "e": 59.794,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 59.754,
+   "end": 60.414,
+   "words": [
+    {
+     "w": "sua",
+     "s": 59.794,
+     "e": 59.914,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "operação",
+     "s": 59.914,
+     "e": 60.334,
+     "key": true,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 60.374,
+   "end": 61.114,
+   "words": [
+    {
+     "w": "vamos",
+     "s": 60.414,
+     "e": 60.554,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "entender",
+     "s": 60.554,
+     "e": 60.874,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "qual",
+     "s": 60.874,
+     "e": 61.114,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 61.074,
+   "end": 61.234,
+   "words": [
+    {
+     "w": "que",
+     "s": 61.114,
+     "e": 61.193999999999996,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "é",
+     "s": 61.134,
+     "e": 61.214,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "a",
+     "s": 61.174,
+     "e": 61.254,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 61.194,
+   "end": 61.754,
+   "words": [
+    {
+     "w": "realidade",
+     "s": 61.234,
+     "e": 61.434,
+     "key": true,
+     "num": false
+    },
+    {
+     "w": "do",
+     "s": 61.434,
+     "e": 61.654,
+     "key": false,
+     "num": false
+    },
+    {
+     "w": "seu",
+     "s": 61.654,
+     "e": 61.754,
+     "key": false,
+     "num": false
+    }
+   ]
+  },
+  {
+   "start": 61.714,
+   "end": 62.454,
+   "words": [
+    {
+     "w": "negócio",
+     "s": 61.754,
+     "e": 62.154,
+     "key": true,
+     "num": false
+    }
+   ]
+  }
+ ],
+ "ev": {
+  "stamps": [
+   1.111,
+   1.667,
+   2.222,
+   2.778,
+   3.333
+  ],
+  "dono": 3.889,
+  "rhWord": 1.05,
+  "burst": 4.444,
+  "h1": 5.494,
+  "h2": 5.994,
+  "h3": 6.544,
+  "overload": 19.204,
+  "turn": 19.754,
+  "svc": 22.374,
+  "outcome": 52.134,
+  "chama": 58.294,
+  "ajustar": 59.314,
+  "entender": 60.554,
+  "w_c3": [
+   7.814,
+   8.574,
+   9.754,
+   11.014
+  ],
+  "w_c5": [
+   12.974,
+   14.014,
+   15.374
+  ],
+  "w_c6": [
+   16.994,
+   18.414
+  ]
+ }
+}
