@@ -25,11 +25,12 @@ const FONTE = "'Cormorant Garamond'";
 const LINHAS = [
   { txt: 'Pra sua casa,',   tam: 168, base: 600, x: 80,  cor: COR.creme,        t0: 2.5,  passo: 0.045, fim: 7.9 },
   { txt: 'sua família,',    tam: 168, base: 800, x: 150, cor: COR.creme,        t0: 3.6,  passo: 0.045, fim: 8.05 },
-  { txt: 'Feliz',           tam: 270, base: 620, x: 70,  cor: COR.creme,        t0: 8.6,  passo: 0.06,  fim: 99 },
-  { txt: 'Natal!',          tam: 270, base: 890, x: 160, cor: COR.ouro,         t0: 9.6,  passo: 0.06,  fim: 99 },
-  { txt: 'da família MRTI', tam: 72,  base: 1004, x: 176, cor: COR.ouroClaro,    t0: 10.8, passo: 0.035, fim: 99 },
+  { txt: 'Feliz',           tam: 270, base: 620, x: 70,  cor: COR.creme,        t0: 8.6,  passo: 0.06,  fim: 15.95 },
+  { txt: 'Natal!',          tam: 270, base: 890, x: 160, cor: COR.ouro,         t0: 9.6,  passo: 0.06,  fim: 16.0 },
+  { txt: 'da família MRTI', tam: 72,  base: 1004, x: 176, cor: COR.ouroClaro,    t0: 10.8, passo: 0.035, fim: 15.9 },
 ];
 const CAM = { bx: 10, by: 5, emp: 0.015 };
+const SAI = 16.0;   // o cartão se desmonta e abre espaço para a vinheta da logo (16,8 a 20 s)
 
 // ---------------------------------------------------------------- curvas e utilidades
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -253,7 +254,9 @@ function desenhaLetras(t) {
 function flocos(t, frente) {
   for (const f of FLOCOS) {
     if ((f.prof > .7) !== frente || t < f.t0) continue;
-    const a = seg(t, f.t0, .5, 'power1.out'), y = ((f.y0 + f.v * t) % 2140) - 110, x = f.x + 26 * Math.sin(t * .7 + f.fase) * f.prof;
+    const y = ((f.y0 + f.v * t) % 2140) - 110, x = f.x + 26 * Math.sin(t * .7 + f.fase) * f.prof;
+    const dz = Math.hypot((x - 540) / 500, (y - 930) / 290), atras = 1 - seg(t, SAI + .6, .5, 'power1.out') * (1 - clamp((dz - .8) / .35, 0, 1));   // some atrás da logo
+    const a = seg(t, f.t0, .5, 'power1.out') * (1 - .5 * seg(t, SAI + .4, 1.0, 'power1.out')) * atras;
     c.save(); camera(t, f.prof); c.globalAlpha = a; c.translate(x, y); c.rotate(f.giro * t + f.fase);
     const k = .5 + .5 * f.prof;
     for (const [ox, oy, blur, al] of sombra(.25 + .5 * f.prof, k)) { c.save(); c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = f.cor; caminho([f.forma]); c.fill(); c.restore(); }
@@ -269,6 +272,7 @@ window.setup = async () => {
 window.ready = () => Promise.resolve(true);
 
 window.render = t => {
+  const fora = t0 => seg(t, t0, .7, 'power2.in');
   c.save();
   c.fillStyle = COR.pagina; c.fillRect(0, 0, W, H);
   const vin = c.createRadialGradient(470, 760, 400, 470, 760, 1500); vin.addColorStop(.45, `rgba(${TINTA},0)`); vin.addColorStop(1, `rgba(${TINTA},.42)`);
@@ -279,12 +283,12 @@ window.render = t => {
   c.save(); c.translate(540, 1920); c.scale(1.16, 1.16); c.translate(-540, -1920);   // a cena maior, presa ao pé da página
   // colinas sobem de baixo e respiram no fim
   COLINAS.forEach((f, i) => { const [p, L1] = pousa(t, f.tIn, .8), b = pulso(t, 13.0 + .25 * i, .9);
-    folha(f, t, { y: (1 - p) * 900 - 12 * b, sx: 1 + .035 * L1 + .005 * b, L: L1 + .5 * b }); });
+    folha(f, t, { y: (1 - p) * 900 - 12 * b + 1500 * fora(SAI + .34 + .05 * i), sx: 1 + .035 * L1 + .005 * b, L: L1 + .5 * b }); });
   // pinheiros levantam na dobra
   PINHEIROS.forEach((f, i) => { const [p, L1] = pousa(t, f.tIn, .7), b = pulso(t, 13.4 + .2 * i, .8);
-    if (p <= 0) return; folha(f, t, { rot: f.lado * 80 * (1 - p) + .8 * Math.sin(t * 1.3 + i) * (p > .99 ? 1 : 0), sx: 1 + .03 * L1, L: L1 * .9 + .45 * b }); });
+    if (p <= 0) return; folha(f, t, { y: 1500 * fora(SAI + .26 + .03 * i), rot: f.lado * 80 * (1 - p) + .8 * Math.sin(t * 1.3 + i) * (p > .99 ? 1 : 0), sx: 1 + .03 * L1, L: L1 * .9 + .45 * b }); });
   // a casa sobe da dobra
-  { const [p, L1] = pousa(t, 1.2, .8), b = pulso(t, 13.8, 1.0), sy = .55 + .45 * p, Lc = L1 + .55 * b, yb = -10 * b;
+  { const [p, L1] = pousa(t, 1.2, .8), b = pulso(t, 13.8, 1.0), sy = .55 + .45 * p, Lc = L1 + .55 * b, yb = -10 * b + 1500 * fora(SAI + .18);
     if (p > 0) {
       const o = { y: yb, sy, sx: 1 + .02 * L1, L: Lc };
       folha(CASA.chamine, t, o); folha(CASA.chamineNeve, t, o);
@@ -304,7 +308,7 @@ window.render = t => {
       folha(CASA.porta, t, Object.assign({}, o, { dentro: () => { c.fillStyle = COR.ouroClaro; c.beginPath(); c.arc(HX + 22, HB - 52, 5, 0, TAU); c.fill(); } }));
       folha(CASA.telhado, t, o); folha(CASA.telhadoNeve, t, o);
     }
-    const [pm, Lm] = pousa(t, 1.5, .7); folha(CASA.monte, t, { y: (1 - pm) * 220, L: Lm + .4 * b });
+    const [pm, Lm] = pousa(t, 1.5, .7); folha(CASA.monte, t, { y: (1 - pm) * 220 + 1500 * fora(SAI + .2), L: Lm + .4 * b });
   }
 
   // Papai Noel levanta da dobra e acena
@@ -312,7 +316,7 @@ window.render = t => {
     if (p > 0) {
       let up = 0; for (const [a, z] of ACENOS) up = Math.max(up, Math.min(seg(t, a, .35, 'power2.inOut'), 1 - seg(t, z, .35, 'power2.inOut')));
       const hop = 6 * up * Math.abs(Math.sin(TAU * 1.6 * t / 2));
-      const pre = () => { c.translate(SX, SB); c.rotate(-80 * (1 - p) * Math.PI / 180); c.translate(-SX, -SB - 10 * b - hop); };
+      const pre = () => { c.translate(SX, SB); c.rotate(-80 * (1 - p) * Math.PI / 180); c.translate(-SX, -SB - 10 * b - hop + 1500 * fora(SAI + .1)); };
       const o = { pre, L: L1 * .9 + .45 * b }, N = NOEL;
       [N.saco, N.sacoBoca, N.sacoLaco, ...N.botas, N.bracoD, N.punhoD, N.luvaD, N.casaco, N.pelo, N.faixa].forEach(f => folha(f, t, o));
       folha(N.cinto, t, Object.assign({}, o, { dentro: () => { c.strokeStyle = COR.ouro; c.lineWidth = 7; c.strokeRect(SX - 22, SB - 178, 44, 38); } }));
@@ -327,28 +331,28 @@ window.render = t => {
   }
   // faixas de neve deslizam das laterais
   for (const f of FAIXAS) { const p = seg(t, f.tIn, .85, 'power3.out'), L1 = 1 - seg(t, f.tIn + .3, .7, 'power2.inOut');
-    folha(f, t, { x: f.dir * (1 - p) * 2600 + 16 * Math.sin(TAU * (t / 8 + f.fase)), y: 5 * Math.sin(TAU * (t / 8 + f.fase + .25)), L: L1 }); }
+    folha(f, t, { x: f.dir * (1 - p) * 2600 + 16 * Math.sin(TAU * (t / 8 + f.fase)), y: 5 * Math.sin(TAU * (t / 8 + f.fase + .25)) + 1500 * fora(SAI + .02 + .03 * FAIXAS.indexOf(f)), L: L1 }); }
   c.restore();
   flocos(t, true);
   // letras
   desenhaLetras(t);
   // azevinho gira do canto de cima e as frutinhas pousam
   for (const f of AZEVINHO) { const [p, L1] = pousa(t, f.tIn, .7); if (p <= 0) continue;
-    folha(f, t, { rot: 105 * (1 - p) + 1.4 * Math.sin(t * 1.1 + f.i) - 5 * pulso(t, 14.2 + .1 * f.i, .8), sx: 1 + .04 * L1, L: L1 * .9 }); }
+    folha(f, t, { rot: 105 * (1 - p) + 1.4 * Math.sin(t * 1.1 + f.i) - 5 * pulso(t, 14.2 + .1 * f.i, .8) + 100 * fora(SAI + .1 + .04 * f.i), sx: 1 + .04 * L1, L: L1 * .9 }); }
   // etiqueta da família MRTI desce girando no barbante (desenhada antes das frutas: fica pendurada atrás do azevinho)
   const E = ETIQUETA, [pe, Le] = pousa(t, E.corpo.tIn, .9);
   if (pe > 0) {
-    const rot = -70 * (1 - pe) + 2.2 * Math.sin(TAU * (t - E.corpo.tIn) / 3.2) * seg(t, E.corpo.tIn + .6, 1, 'power2.out'), b = pulso(t, 14.6, .9), L = Le + .5 * b;
-    c.save(); camera(t, 1.1); c.translate(E.px, E.py); c.rotate(rot * Math.PI / 180); c.translate(-E.px, -E.py);
+    const rot = -70 * (1 - pe) - 85 * fora(SAI + .14) + 2.2 * Math.sin(TAU * (t - E.corpo.tIn) / 3.2) * seg(t, E.corpo.tIn + .6, 1, 'power2.out'), b = pulso(t, 14.6, .9), L = Le + .5 * b;
+    c.save(); camera(t, 1.1); c.translate(E.px, E.py - 700 * fora(SAI + .14)); c.rotate(rot * Math.PI / 180); c.translate(-E.px, -E.py);
     c.strokeStyle = COR.barbante; c.lineWidth = 3.2; c.beginPath(); c.moveTo(E.px, E.py - 200); c.quadraticCurveTo(E.px + 4, E.py + 80, E.px, E.y0 + 30); c.stroke(); c.restore();
-    const o = { rot, L };
+    const o = { rot, L, y: -700 * fora(SAI + .14) };
     folha(E.corpo, t, Object.assign({}, o, { dentro: () => {
       c.fillStyle = COR.pagina; caminho([E.furo]); c.fill();
       const bw = 350, bh = bw * LOGO.height / LOGO.width; c.drawImage(LOGO, E.px - bw / 2 + 6, E.y0 + 58, bw, bh);
       c.strokeStyle = COR.ouro; c.lineWidth = 2.5; c.setLineDash([8, 7]); c.strokeRect(E.x0 + 14, E.y0 + 46, E.w - 28, E.h - 60); c.setLineDash([]); } }));
     E.laco.forEach(f => folha(f, t, o));
   }
-  for (const f of FRUTAS) { const [p, L1] = pousa(t, f.tIn, .5); if (p <= 0) continue; folha(f, t, { y: -(1 - p) * 60, sx: .7 + .3 * p, L: L1 }); }
+  for (const f of FRUTAS) { const [p, L1] = pousa(t, f.tIn, .5); if (p <= 0) continue; folha(f, t, { y: -(1 - p) * 60 - 700 * fora(SAI + .08), sx: .7 + .3 * p, L: L1 }); }
   c.restore();
   return true;
 };

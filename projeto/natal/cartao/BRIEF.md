@@ -6,7 +6,7 @@ O motor é nosso, escrito do zero a partir da ficha do estilo. Só a cena é nov
 Objetivo: só desejar Feliz Natal, sem propaganda. Sem contatos, sem serviços, sem chamada para ação.
 
 ## Formato
-- 1080 × 1920 (9:16, Reels e Stories), 16,0 s, 30 qps, sem loop (termina segurando o cartão).
+- 1080 × 1920 (9:16, Reels e Stories), 20,0 s, 30 qps, sem loop. De 16,0 a 16,9 s o cartão se desmonta (cada camada cai, da frente para o fundo, power2.in); de 16,8 a 20,0 s entra a vinheta da logo enviada pelo cliente (brilho dourado em volta do brasão), encaixada com `python3 vinheta.py <quadros> <vinheta.mov>` e acelerada 1,4×. Paleta e logo da MRTI em tudo.
 - Trilha: "Noite Feliz" (Franz Gruber, 1818, domínio público) em caixinha de música e piano, com sons de papel.
   Compassos 1–8 e o fecho (21–23), 3/4, semínima = 0,40 s, compasso = 1,20 s, melodia começa em 1,20 s.
 

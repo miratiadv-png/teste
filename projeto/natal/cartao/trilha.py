@@ -1,4 +1,4 @@
-"""Trilha do cartão de Natal: "Noite Feliz" (Franz Gruber, 1818, domínio público) em caixinha de música e piano,
+"""Trilha do cartão de Natal (20 s, o fim acompanha a vinheta da logo): "Noite Feliz" (Franz Gruber, 1818, domínio público) em caixinha de música e piano,
 com sons de papel sincronizados com index.html. Compassos 1-8 e o fecho (21-23), 3/4, semínima = 0,40 s.
 
 uso: python3 trilha.py <saida.wav>
@@ -11,7 +11,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 
 OUT = sys.argv[1]
 SR = 48000
-TOTAL = 16.0
+TOTAL = 20.0
 NT = int(TOTAL * SR) + SR
 rng = np.random.default_rng(7)
 Q = 0.40
@@ -173,6 +173,20 @@ deslize(7.85, .12, .8, -.4)
 deslize(11.95, .16, .7, .6)
 tap(12.6, .14, .6)
 guizo(12.62, .1)
+
+# saída do cartão (16 s): papéis caindo
+for k, t0 in enumerate((15.95, 16.05, 16.15, 16.25, 16.35)):
+    fwip(t0, .12 + .02 * k, .28, 500, 2600, (-.5, .5)[k % 2])
+deslize(16.1, .12, .8)
+# vinheta da logo (16,8 s): acorde grave de piano e brilho subindo na caixinha, acompanhando o contorno dourado
+LT = 16.8
+for k, m in enumerate([36, 43, 48, 52, 55, 60]):
+    add(music, LT + k * .03, piano(hz(m), 3.4, .55), .09 if k < 2 else .06, -.25 + .1 * k)
+add(music, LT - .2, pad([60, 64, 67, 72], 3.6, .03))
+for k, m in enumerate([84, 86, 88, 91, 93, 96, 98, 100]):
+    add(music, LT + .12 + k * .26, caixinha(hz(m + 12), 1.8), .05 + .006 * k, (-.35, .35)[k % 2])
+guizo(LT + .1, .06)
+guizo(LT + 2.2, .05)
 
 # ---- mixagem
 ir_t = tt(2.6)
