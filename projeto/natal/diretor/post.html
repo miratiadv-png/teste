@@ -5,172 +5,102 @@
 <title>Feliz Natal · Giovani Mirati · MRTI</title>
 <link rel="stylesheet" href="../../fonts/local.css">
 <style>
-  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #0f1d15; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #070b08; }
   #cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; }
-  .pre { position: absolute; left: -9999px; top: 0; font: italic 600 40px 'Cormorant Garamond'; }
-  .pre2 { position: absolute; left: -9999px; top: 0; font: 600 20px 'Inter'; }
+  .pre { position: absolute; left: -9999px; top: 0; }
 </style>
 </head>
 <body>
 <canvas id="cv" width="1080" height="1350"></canvas>
-<span class="pre">Feliz Natal! Pra sua casa, sua família, Giovani Mirati</span><span class="pre2">DIRETOR · MRTI GRUPO EMPRESARIAL</span>
+<span class="pre" style="font: italic 500 40px 'Cormorant Garamond'">Feliz Natal</span>
+<span class="pre" style="font: italic 600 40px 'Cormorant Garamond'">Giovani Mirati</span>
+<span class="pre" style="font: 500 40px 'Cormorant Garamond'">Que a paz</span>
+<span class="pre" style="font: 500 20px 'Inter'">DIRETOR</span>
 <script>
-// Post de Natal com a foto do diretor, no mesmo papel recortado do cartão animado (../cartao/index.html):
-// página verde escura com grão, foto impressa com borda creme, azevinho dourado, flocos de papel e faixas de neve.
+// Post de Natal do diretor, versão sóbria: verde quase preto, fio de ouro, retrato recortado e tipografia clássica.
+// Nada de papel recortado aqui: a peça precisa transmitir seriedade e o padrão de luxo da marca.
 const W = 1080, H = 1350, TAU = Math.PI * 2;
-const COR = { pagina: '#0f1d15', colina2: '#24412f', preto: '#0a0f0b', creme: '#f6f0e2', ouro: '#d6b25a', ouroClaro: '#f0d488', ouroEscuro: '#a8873c', vermelho: '#d2452f', tinta: '#030604' };
-const FONTE = "'Cormorant Garamond'";
-
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const mix = (a, b, p) => a + (b - a) * p;
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const mistura = (a, b, p) => `rgb(${hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * p)).join(',')})`;
-const TINTA = hex(COR.tinta).join(',');
+const COR = { fundo: '#070b08', verde: '#0a0f0b', luz: '#1b3326', creme: '#f6f0e2', ouro: '#d6b25a', ouroClaro: '#f0d488', ouroEscuro: '#9c7f3c' };
+const CG = "'Cormorant Garamond'";
+const rgba = (h, a) => `rgba(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')},${a})`;
 function semente(s) { let a = s >>> 0; return () => { a = (a + 0x9E3779B9) | 0; let x = a ^ (a >>> 16); x = Math.imul(x, 0x21F0AAAD); x ^= x >>> 15; x = Math.imul(x, 0x735A2D97); x ^= x >>> 15; return (x >>> 0) / 4294967296; }; }
 
-// grão de papel
-const G = 512, grao = document.createElement('canvas'); grao.width = grao.height = G;
-{
-  const g = grao.getContext('2d'), img = g.createImageData(G, G), r = semente(23), ondas = [];
-  for (let k = 0; k < 7; k++) ondas.push([1 + Math.floor(r() * 4), 1 + Math.floor(r() * 4), r() * TAU, 0.4 + r() * 0.6]);
-  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-    let m = 0; for (const [kx, ky, ph, a] of ondas) m += a * Math.sin(TAU * (kx * x / G + (ky * y / G) * (kx % 2 ? 1 : -1)) + ph);
-    const v = 128 + (r() - 0.5) * 64 + m * 3.5, i = (y * G + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0); g.lineCap = 'round';
-  for (let f = 0; f < 70; f++) { const x = r() * G, y = r() * G, a = r() * TAU, l = 6 + r() * 18; g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.18)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .6) * l * .5, y + Math.sin(a + .6) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-}
-
-// recortes à mão
-const treme = (pts, R, a = 1.3) => pts.map(([x, y]) => [x + (R() - .5) * a, y + (R() - .5) * a]);
-function linha(a, b, passo = 12) { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)), o = []; for (let i = 0; i < n; i++) o.push([mix(a[0], b[0], i / n), mix(a[1], b[1], i / n)]); return o; }
-function recorte(cantos, sem, a) { const R = semente(sem); let pts = []; cantos.forEach((p, i) => pts = pts.concat(linha(p, cantos[(i + 1) % cantos.length]))); return treme(pts, R, a); }
-function disco(cx, cy, r, sem) {
-  const R = semente(sem), f = [R() * TAU, R() * TAU, R() * TAU], n = Math.ceil(TAU * r / 13), pts = [];
-  for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = r * (1 + .004 * Math.sin(3 * a + f[0]) + .0025 * Math.sin(7 * a + f[1]) + .0012 * Math.sin(15 * a + f[2])); pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
-  return treme(pts, R);
-}
-function ondulado(y0, amp, cl, sem, x0 = -200, x1 = 1300) {
-  const R = semente(sem), pts = []; let x = x0;
-  while (x < x1) { const w = cl * (.72 + .56 * R()), a = amp * (.78 + .4 * R()), n = Math.ceil(w / 12); for (let i = 0; i < n; i++) { const u = i / n; pts.push([x + u * w, y0 - a * Math.pow(Math.sin(Math.PI * u), .75)]); } x += w; }
-  pts.push([x, y0], [x, 1600], [x0, 1600]);
-  return treme(pts, R);
-}
-function floco(r, sem) {
-  const R = semente(sem), pts = [];
-  for (let k = 0; k < 6; k++) {
-    const a = k / 6 * TAU - Math.PI / 2, P = (d, s) => [Math.cos(a) * d - Math.sin(a) * s, Math.sin(a) * d + Math.cos(a) * s];
-    pts.push(P(r * .22, -r * .1), P(r * .5, -r * .1), P(r * .66, -r * .3), P(r * .7, -r * .22), P(r * .6, -r * .08), P(r, -r * .06), P(r * 1.04, 0), P(r, r * .06), P(r * .6, r * .08), P(r * .7, r * .22), P(r * .66, r * .3), P(r * .5, r * .1), P(r * .22, r * .1));
-  }
-  return treme(pts, R, .8);
-}
-function folhaAzevinho(px, py, ang, comp, larg, sem) {
-  const R = semente(sem), a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), P = (x, y) => [px + x * ca - y * sa, py + x * sa + y * ca];
-  const cima = [], baixo = [], n = 7;
-  for (let i = 0; i <= n * 2; i++) {
-    const u = i / (n * 2), w = Math.pow(Math.sin(Math.PI * Math.pow(u, .9)), .8) * larg / 2, ponta = i % 2 ? 1.25 : .78;
-    cima.push(P(u * comp, -w * (i > 0 && i < n * 2 ? ponta : 1))); baixo.push(P(u * comp, w * (i > 0 && i < n * 2 ? ponta : 1)));
-  }
-  return { polis: [treme(cima.concat(baixo.reverse()), R), treme([P(-60, -4), P(6, -4), P(6, 4), P(-60, 4)], R)], nerv: [P(-30, 0), P(comp * .9, 0)] };
-}
-
-// ---------------------------------------------------------------- a composição
-// foto impressa: à esquerda, levemente inclinada; ele olha para o lado do texto
-const FOTO = { cx: 346, cy: 716, iw: 520, borda: 22, rot: -2.4 };
-FOTO.ih = FOTO.iw * 920 / 500; FOTO.w = FOTO.iw + 2 * FOTO.borda; FOTO.h = FOTO.ih + 2 * FOTO.borda;
-FOTO.papel = recorte([[-FOTO.w / 2, -FOTO.h / 2], [FOTO.w / 2, -FOTO.h / 2], [FOTO.w / 2, FOTO.h / 2], [-FOTO.w / 2, FOTO.h / 2]], 7, 1.1);
-const FITAS = [[-FOTO.w / 2 + 16, -FOTO.h / 2 + 10, -38], [FOTO.w / 2 - 16, -FOTO.h / 2 + 10, 38]].map(([x, y, r], i) => {
-  const R = semente(200 + i), pts = [], w = 128, h = 40;
-  for (let k = 0; k <= 6; k++) pts.push([-w / 2 + (R() - .5) * 5, -h / 2 + k * h / 6]);
-  for (let k = 6; k >= 0; k--) pts.push([w / 2 + (R() - .5) * 5, -h / 2 + k * h / 6]);
-  return { x, y, r, pts: [pts[0], ...linha([-w / 2, -h / 2], [w / 2, -h / 2]).slice(1), ...pts.slice(7), ...linha([w / 2, h / 2], [-w / 2, h / 2]).slice(1), ...pts.slice(1, 7)] };
-});
-const AZEVINHO = [
-  { ang: 152, comp: 330, larg: 136, cor: COR.ouro },
-  { ang: 118, comp: 285, larg: 118, cor: COR.ouroEscuro },
-  { ang: 178, comp: 236, larg: 100, cor: COR.ouroClaro },
-].map((o, i) => Object.assign(folhaAzevinho(1104, -24, o.ang, o.comp, o.larg, 70 + i), o));
-const FRUTAS = [[1012, 86, 19], [1040, 106, 17], [1004, 116, 15]].map(([x, y, r], i) => disco(x, y, r, 80 + i));
-const FLOCOS = [[712, 178, 17, .4], [812, 296, 11, 1.1], [640, 48, 10, .8], [26, 92, 12, .3], [1046, 690, 12, .2], [1012, 980, 16, .6], [26, 1150, 13, .5], [960, 1236, 9, .1]]
-  .map(([x, y, r, g], i) => ({ x, y, g, forma: floco(r, 300 + i) }));
-const FAIXAS = [ondulado(1286, 38, 230, 60), ondulado(1330, 34, 200, 61)];
-const TEXTO = [
-  { txt: 'Feliz',  font: `italic 600 140px ${FONTE}`, x: 668, y: 448, cor: COR.creme, papel: true },
-  { txt: 'Natal!', font: `italic 600 158px ${FONTE}`, x: 690, y: 596, cor: COR.ouro, papel: true },
-  { txt: 'Pra sua casa,',     font: `italic 500 47px ${FONTE}`, x: 698, y: 696, cor: COR.creme },
-  { txt: 'sua família,',      font: `italic 500 47px ${FONTE}`, x: 698, y: 748, cor: COR.creme },
-  { txt: 'um Natal de paz.',  font: `italic 500 47px ${FONTE}`, x: 698, y: 800, cor: COR.creme },
-  { txt: 'Giovani Mirati',    font: `italic 600 52px ${FONTE}`, x: 698, y: 910, cor: COR.ouroClaro },
-  { txt: 'DIRETOR · MRTI',    font: `600 18px 'Inter'`, x: 701, y: 946, cor: mistura(COR.creme, COR.pagina, .3), esp: 4.2 },
-];
-
-// ---------------------------------------------------------------- desenho
 const cv = document.getElementById('cv'), c = cv.getContext('2d');
-let GRAO = null, LOGO = null, FOTOIMG = null;
-function caminho(polis) { c.beginPath(); for (const pts of polis) { pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); } }
-function sombra(L, k = 1) { L = clamp(L, 0, 1.2); return [[(3 + 16 * L) * k, (5 + 30 * L) * k, (6 + 34 * L) * k, .62 - .2 * L], [.8 * k, 1.6 * k, 1.4 * k, .55 * (1 - Math.min(1, L))]]; }
-function folha(polis, cor, L, dentro) {
-  const filete = mistura(cor, '#FFFFFF', .42);
-  for (const [ox, oy, blur, a] of sombra(L)) { c.save(); c.shadowColor = `rgba(${TINTA},${a})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = filete; caminho(polis); c.fill(); c.restore(); }
-  c.fillStyle = filete; caminho(polis); c.fill();
-  c.save(); c.translate(.8, 2.4); c.fillStyle = cor; caminho(polis); c.fill(); c.restore();
-  c.save(); caminho(polis); c.clip(); if (dentro) dentro();
-  c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .62; c.fillStyle = GRAO; c.fillRect(-1200, -1200, 3600, 4400); c.restore();
+let LOGO, PESSOA;
+
+// grão fino, quase imperceptível (tira o aspecto de tela chapada)
+const grao = document.createElement('canvas'); grao.width = grao.height = 256;
+{ const g = grao.getContext('2d'), img = g.createImageData(256, 256), r = semente(5);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 128 + (r() - .5) * 70; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0); }
+
+// retrato: recorte com o pé dissolvendo no fundo
+const P = { x: 34, y: 168, w: 1000 * .74, h: 1840 * .74 };
+function pessoa() {
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
+  g.drawImage(PESSOA, P.x, P.y, P.w, P.h);
+  g.globalCompositeOperation = 'destination-out';
+  const f = g.createLinearGradient(0, 960, 0, 1290); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(.55, 'rgba(0,0,0,.6)'); f.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = f; g.fillRect(0, 900, W, H - 900);
+  return o;
 }
-function texto(T) {
-  c.save(); c.font = T.font; c.fillStyle = T.cor; c.textBaseline = 'alphabetic';
-  if (T.esp) c.letterSpacing = T.esp + 'px';
-  const ks = T.papel ? .5 : .2;
-  for (const [sx, sy, blur, al] of [[3 * ks, 5 * ks, 6 * ks, .6], [.7, 1.4, 1.2, .55]]) { c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = sx; c.shadowOffsetY = sy; c.fillText(T.txt, T.x, T.y); }
-  c.shadowColor = 'transparent'; c.fillText(T.txt, T.x, T.y); c.restore();
+function texto(t, x, y, font, cor, esp = 0) { c.font = font; c.fillStyle = cor; c.letterSpacing = esp + 'px'; c.fillText(t, x, y); c.letterSpacing = '0px'; }
+function estrela(x, y, r, cor, lw) {   // estrela de quatro pontas em traço fino, eco da rosa dos ventos do brasão
+  c.save(); c.translate(x, y); c.strokeStyle = cor; c.lineWidth = lw; c.beginPath();
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU - Math.PI / 2, d = k % 2 ? r * .22 : r; c.lineTo(Math.cos(a) * d, Math.sin(a) * d); }
+  c.closePath(); c.stroke(); c.restore();
+}
+function enfeite(x, y0, y, r) {        // bola de Natal em fio de ouro, pendurada na moldura
+  c.save(); c.strokeStyle = rgba(COR.ouro, .85); c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y - r - 14); c.stroke();
+  c.strokeRect(x - 8, y - r - 14, 16, 12);
+  c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.strokeStyle = rgba(COR.ouro, .45); c.lineWidth = 1;
+  c.beginPath(); c.ellipse(x, y, r, r * .32, 0, 0, TAU); c.stroke();
+  c.beginPath(); c.ellipse(x, y, r * .42, r, 0, 0, TAU); c.stroke();
+  c.restore();
 }
 
 window.setup = async () => {
-  await Promise.all([document.fonts.load(`italic 600 100px ${FONTE}`), document.fonts.load(`italic 500 100px ${FONTE}`), document.fonts.load(`600 20px 'Inter'`)]);
-  LOGO = new Image(); LOGO.src = '../../brand/lockup.png'; FOTOIMG = new Image(); FOTOIMG.src = 'foto.jpg';
-  await Promise.all([LOGO.decode(), FOTOIMG.decode()]);
-  GRAO = c.createPattern(grao, 'repeat'); return true;
+  await Promise.all([`italic 500 100px ${CG}`, `italic 600 100px ${CG}`, `500 40px ${CG}`, `500 20px 'Inter'`].map(f => document.fonts.load(f)));
+  LOGO = new Image(); LOGO.src = '../../brand/lockup.png'; PESSOA = new Image(); PESSOA.src = 'recorte.png';
+  await Promise.all([LOGO.decode(), PESSOA.decode()]); return true;
 };
 window.ready = () => Promise.resolve(true);
 window.render = () => {
-  c.save();
-  c.fillStyle = COR.pagina; c.fillRect(0, 0, W, H);
-  const vin = c.createRadialGradient(560, 600, 300, 560, 600, 1100); vin.addColorStop(.45, `rgba(${TINTA},0)`); vin.addColorStop(1, `rgba(${TINTA},.42)`);
+  // fundo: verde quase preto, uma luz baixa e larga atrás do retrato, vinheta nas bordas
+  c.fillStyle = COR.fundo; c.fillRect(0, 0, W, H);
+  const luz = c.createRadialGradient(330, 560, 40, 330, 560, 720); luz.addColorStop(0, rgba(COR.luz, .9)); luz.addColorStop(1, rgba(COR.luz, 0));
+  c.fillStyle = luz; c.fillRect(0, 0, W, H);
+  const vin = c.createRadialGradient(540, 640, 520, 540, 640, 1050); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,.55)');
   c.fillStyle = vin; c.fillRect(0, 0, W, H);
-  c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .9; c.fillStyle = GRAO; c.fillRect(0, 0, W, H); c.restore();
+  c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .22; c.fillStyle = c.createPattern(grao, 'repeat'); c.fillRect(0, 0, W, H); c.restore();
 
-  // flocos de papel ao fundo
-  for (const f of FLOCOS) { c.save(); c.translate(f.x, f.y); c.rotate(f.g);
-    for (const [ox, oy, blur, al] of sombra(.35, .7)) { c.save(); c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = COR.creme; caminho([f.forma]); c.fill(); c.restore(); }
-    c.fillStyle = COR.creme; caminho([f.forma]); c.fill(); c.restore(); }
+  // moldura em fio de ouro, dupla
+  const m = 44;
+  c.strokeStyle = rgba(COR.ouro, .55); c.lineWidth = 1.2; c.strokeRect(m, m, W - 2 * m, H - 2 * m);
+  c.strokeStyle = rgba(COR.ouro, .35); c.lineWidth = 1; c.strokeRect(m + 10, m + 10, W - 2 * m - 20, H - 2 * m - 20);
 
-  // a foto impressa, com borda de papel creme e duas fitas
-  c.save(); c.translate(FOTO.cx, FOTO.cy); c.rotate(FOTO.rot * Math.PI / 180);
-  folha([FOTO.papel], COR.creme, .55, () => {
-    c.drawImage(FOTOIMG, -FOTO.iw / 2, -FOTO.ih / 2, FOTO.iw, FOTO.ih);
-    c.strokeStyle = 'rgba(3,6,4,.35)'; c.lineWidth = 1.5; c.strokeRect(-FOTO.iw / 2, -FOTO.ih / 2, FOTO.iw, FOTO.ih);
-  });
-  for (const f of FITAS) { c.save(); c.translate(f.x, f.y); c.rotate(f.r * Math.PI / 180);
-    c.shadowColor = `rgba(${TINTA},.35)`; c.shadowBlur = 5; c.shadowOffsetY = 2; c.fillStyle = 'rgba(240,212,136,.68)'; caminho([f.pts]); c.fill();
-    c.shadowColor = 'transparent'; c.save(); caminho([f.pts]); c.clip(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .7; c.fillStyle = GRAO; c.fillRect(-200, -200, 400, 400); c.restore(); c.restore(); }
-  c.restore();
+  // bola de Natal pendurada na moldura, acima do texto
+  enfeite(930, m + 10, 300, 34);
 
-  // faixas de neve na base, por cima do pé da foto
-  folha([FAIXAS[0]], COR.creme, .3);
-  folha([FAIXAS[1]], COR.colina2, .3);
+  // retrato
+  c.drawImage(pessoa(), 0, 0);
 
-  // texto à direita
-  TEXTO.forEach(texto);
-  // logo MRTI
-  { const bw = 318, bh = bw * LOGO.height / LOGO.width, x = 690, y = 1018;
-    c.save(); c.shadowColor = `rgba(${TINTA},.55)`; c.shadowBlur = 6; c.shadowOffsetX = 1.5; c.shadowOffsetY = 3; c.drawImage(LOGO, x, y, bw, bh); c.restore(); }
-  // fio dourado entre a mensagem e a assinatura
-  c.strokeStyle = COR.ouroEscuro; c.lineWidth = 2; c.beginPath(); c.moveTo(700, 848); c.lineTo(792, 848); c.stroke();
+  // texto à direita (ele olha para este lado)
+  const X = 600;
+  texto('BOAS FESTAS', X + 4, 436, `500 17px 'Inter'`, rgba(COR.ouro, .9), 6);
+  texto('Feliz', X, 556, `italic 500 136px ${CG}`, COR.creme);
+  texto('Natal', X + 64, 684, `italic 500 152px ${CG}`, COR.ouro);
+  estrela(X + 400, 600, 20, rgba(COR.ouroClaro, .9), 1.3);
+  c.fillStyle = rgba(COR.ouro, .8); c.fillRect(X + 4, 742, 70, 1.4);
+  const msg = ['Que a paz deste Natal', 'encontre a sua casa', 'e a sua família, e que', 'o novo ano venha', 'cheio de conquistas.'];
+  msg.forEach((l, i) => texto(l, X + 2, 806 + i * 46, `500 37px ${CG}`, rgba(COR.creme, .86)));
+  texto('Giovani Mirati', X, 1086, `italic 600 50px ${CG}`, COR.ouroClaro);
+  texto('DIRETOR · MRTI GRUPO EMPRESARIAL', X + 3, 1122, `500 14px 'Inter'`, rgba(COR.creme, .6), 3.2);
 
-  // azevinho dourado no canto e as frutinhas vermelhas
-  AZEVINHO.forEach(f => folha(f.polis, f.cor, .5, () => { c.strokeStyle = mistura(f.cor, COR.tinta, .45); c.lineWidth = 3; c.globalAlpha = .55; c.beginPath(); c.moveTo(...f.nerv[0]); c.lineTo(...f.nerv[1]); c.stroke(); c.globalAlpha = 1; }));
-  FRUTAS.forEach(p => folha([p], COR.vermelho, .4));
-  c.restore();
+  // logo no alto, à direita
+  { const bw = 236, bh = bw * LOGO.height / LOGO.width; c.drawImage(LOGO, X - 6, 110, bw, bh); }
   return true;
 };
 </script>
