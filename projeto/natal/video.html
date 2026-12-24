@@ -98,18 +98,36 @@
   .tE .c { margin-top: 36px; font-family: var(--sans); font-size: 30px; letter-spacing: .18em; line-height: 1.75; }
   .tE .c b { color: var(--gold); font-weight: 600; margin-right: .5em; }
 
+  .lay { position: absolute; inset: 0; }
+  .mist { position: absolute; left: -200px; right: -200px; height: 180px; background: linear-gradient(180deg, rgba(190,215,200,0), rgba(190,215,200,.13), rgba(190,215,200,0)); }
+  #grain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 80; mix-blend-mode: overlay; opacity: .1; pointer-events: none; }
   #snow { position: absolute; left: 0; top: 0; z-index: 60; pointer-events: none; }
   .flash { position: absolute; inset: 0; z-index: 90; background: radial-gradient(circle at 50% 50%, #fffdf2, #ffe6a0); pointer-events: none; }
   .vig { position: absolute; inset: 0; z-index: 70; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 50%, transparent 60%, rgba(0,0,0,.45)); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c6"/><stop offset=".55" stop-color="#ffc867"/><stop offset="1" stop-color="#e48d32"/></linearGradient>
+  <radialGradient id="wg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".5"/><stop offset=".45" stop-color="#ffb85a" stop-opacity=".15"/><stop offset="1" stop-color="#ffb85a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+  <linearGradient id="wsx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+  <radialGradient id="shd"><stop offset="0" stop-color="#06100b" stop-opacity=".45"/><stop offset="1" stop-color="#06100b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a6455"/><stop offset=".3" stop-color="#2a4034"/><stop offset="1" stop-color="#14251b"/></linearGradient>
+  <linearGradient id="hm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db2a5"/><stop offset=".3" stop-color="#66806f"/><stop offset="1" stop-color="#2c4437"/></linearGradient>
+  <linearGradient id="hn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9e3"/><stop offset=".45" stop-color="#b4c6bb"/><stop offset="1" stop-color="#7c9387"/></linearGradient>
+  <linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f0"/><stop offset="1" stop-color="#a9bbb1"/></linearGradient>
+  <radialGradient id="lampg"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".7"/><stop offset=".3" stop-color="#ffc867" stop-opacity=".2"/><stop offset="1" stop-color="#ffc867" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pathg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d776a" stop-opacity=".06"/><stop offset="1" stop-color="#5d776a" stop-opacity=".28"/></linearGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+</defs></svg>
 <div class="scene" id="sA"></div>
 <div class="scene" id="sB"></div>
 <div class="scene" id="sC"></div>
 <div class="scene" id="sD"></div>
 <canvas id="snow" width="1080" height="1920"></canvas>
 <div class="vig"></div>
+<canvas id="grain" width="540" height="960"></canvas>
 <div class="flash"></div>
 <script>
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -237,27 +255,264 @@ const CHECK = `<svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7" fill="non
 function star5(cx, cy, R, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(1) + ' ' + (cy + Math.sin(a) * q).toFixed(1); } return d + 'Z'; }
 function starsSvg(seed, n, h) { const R = rng(seed); let g = ['', '', '']; for (let i = 0; i < n; i++) g[i % 3] += `<circle cx="${(R() * 1080).toFixed(0)}" cy="${(R() * h).toFixed(0)}" r="${(.8 + R() * 2.2).toFixed(1)}" fill="#fff6d8"/>`; return g.map((x, i) => `<g class="st" data-p="${i * 2.1}">${x}</g>`).join(''); }
 
-let FL = [], CTX;
+// ---------- illustrated village kit: soft curves, snow, warm windows ----------
+const fx = v => (+v).toFixed(1);
+const SMK = {};
+function cr(pts, closed = false, k = 1) {
+  const n = pts.length, P = i => closed ? pts[(i % n + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+  let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    d += `C${fx(p1[0] + (p2[0] - p0[0]) * k / 6)} ${fx(p1[1] + (p2[1] - p0[1]) * k / 6)} ${fx(p2[0] - (p3[0] - p1[0]) * k / 6)} ${fx(p2[1] - (p3[1] - p1[1]) * k / 6)} ${fx(p2[0])} ${fx(p2[1])}`;
+  }
+  return d + (closed ? 'Z' : '');
+}
+function rpoly(pts, r) {
+  const n = pts.length; let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], rr = Array.isArray(r) ? r[i] : r;
+    const l1 = Math.hypot(a[0] - b[0], a[1] - b[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(rr, l1 / 2, l2 / 2);
+    const p = [b[0] + (a[0] - b[0]) / l1 * q, b[1] + (a[1] - b[1]) / l1 * q], s = [b[0] + (c[0] - b[0]) / l2 * q, b[1] + (c[1] - b[1]) / l2 * q];
+    d += `${i ? 'L' : 'M'}${fx(p[0])} ${fx(p[1])}Q${fx(b[0])} ${fx(b[1])} ${fx(s[0])} ${fx(s[1])}`;
+  }
+  return d + 'Z';
+}
+const hillPts = g => { const p = []; for (let x = -160; x <= 1240; x += 40) p.push([x, g(x)]); return p; };
+const hillD = g => cr(hillPts(g)) + 'L1240 2120L-160 2120Z';
+const hillRim = (g, col, w, op) => `<path d="${cr(hillPts(g))}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+
+function pine(R, x, gy, h, w, col, sn) {
+  let s = `<path d="${rpoly([[x - w * .05, gy + 6], [x - w * .035, gy - h * .25], [x + w * .035, gy - h * .25], [x + w * .05, gy + 6]], 2)}" fill="#22160d"/>`;
+  for (let i = 0; i < 4; i++) {
+    const ay = gy - h + i * h * .18, by = gy - h * .12 - (3 - i) * h * .19, th = by - ay, hw = w / 2 * (.4 + .6 * i / 3), jx = (R() - .5) * w * .04;
+    const B = [[x + hw, by], [x + hw * .62, by - th * .1], [x + hw * .3, by + th * .04], [x, by - th * .08], [x - hw * .3, by + th * .04], [x - hw * .62, by - th * .1], [x - hw, by]];
+    s += `<path d="${cr([[x + jx, ay], [x + hw * .48 + jx * .5, ay + th * .5], ...B, [x - hw * .48 + jx * .5, ay + th * .5]], true, .6)}" fill="${col}"/>`;
+    const lo = B.map(([px, py]) => [px * .97 + x * .03, py - 2]), hi = B.map(([px, py]) => [px * .94 + x * .06, py - th * (.11 + R() * .07)]).reverse();
+    s += `<path d="${cr([...lo, ...hi], true, .8)}" fill="${sn}"/>`;
+  }
+  return s + `<path d="${cr([[x - w * .07, gy - h * .9], [x, gy - h - 3], [x + w * .07, gy - h * .9], [x, gy - h * .93]], true)}" fill="${sn}"/>`;
+}
+
+function santaWin(cx, l, r, t, b, ww, wh) {
+  const dy = b - wh * .2;
+  return `<rect x="${fx(l)}" y="${fx(dy)}" width="${fx(ww)}" height="${fx(wh * .2)}" fill="#4a2a16"/>
+    <rect x="${fx(cx + ww * .04)}" y="${fx(dy - wh * .22)}" width="${fx(ww * .36)}" height="${fx(wh * .19)}" rx="2" fill="#26352d"/><rect x="${fx(cx + ww * .065)}" y="${fx(dy - wh * .205)}" width="${fx(ww * .31)}" height="${fx(wh * .155)}" rx="1.5" fill="#c4f4da"/>
+    <path d="M${fx(cx + ww * .22)} ${fx(dy - wh * .03)}V${fx(dy)}" stroke="#26352d" stroke-width="${fx(ww * .05)}"/>
+    <path d="M${fx(cx - ww * .46)} ${fx(dy)}C${fx(cx - ww * .46)} ${fx(dy - wh * .24)} ${fx(cx - ww * .02)} ${fx(dy - wh * .24)} ${fx(cx - ww * .02)} ${fx(dy)}Z" fill="#a8261a"/>
+    <circle cx="${fx(cx - ww * .24)}" cy="${fx(dy - wh * .25)}" r="${fx(ww * .1)}" fill="#f2c9a8"/>
+    <path d="${cr([[cx - ww * .36, dy - wh * .25], [cx - ww * .34, dy - wh * .13], [cx - ww * .24, dy - wh * .07], [cx - ww * .14, dy - wh * .13], [cx - ww * .12, dy - wh * .25], [cx - ww * .24, dy - wh * .2]], true)}" fill="#fbf6ec"/>
+    <path d="M${fx(cx - ww * .37)} ${fx(dy - wh * .31)}Q${fx(cx - ww * .25)} ${fx(dy - wh * .5)} ${fx(cx - ww * .03)} ${fx(dy - wh * .41)}L${fx(cx - ww * .11)} ${fx(dy - wh * .31)}Z" fill="#c8331f"/>
+    <circle cx="${fx(cx - ww * .03)}" cy="${fx(dy - wh * .41)}" r="${fx(ww * .045)}" fill="#fff"/>
+    <rect x="${fx(cx - ww * .38)}" y="${fx(dy - wh * .335)}" width="${fx(ww * .29)}" height="${fx(wh * .045)}" rx="${fx(wh * .02)}" fill="#fff"/>`;
+}
+
+// a house seen from the front: wall + gable, thick roof edges with lumpy snow, warm windows
+function house(R, o) {
+  const { x, gy, w, h, rh } = o, L = x - w / 2, Rt = x + w / 2, T = gy - h, ov = w * .1, ay = T - rh, rb = Math.max(7, w * .062), id = o.id ?? -1, sc = w / 300, lit0 = o.lit ?? 1;
+  let s = '', gl = '';
+  const smk = [], wins = [];
+  const roofY = px => ay + (T + 14 - ay) * Math.min(1, Math.abs(px - x) / (w / 2 + ov));
+  s += `<ellipse cx="${fx(x - w * .12)}" cy="${fx(gy + 8)}" rx="${fx(w * .72)}" ry="${fx(14 + w * .05)}" fill="url(#shd)"/>`;
+  if (o.chim) {
+    const cx = x + o.chim * w * .27, cw = Math.max(8, w * .1), base = roofY(cx), top = base - rh * .42, cc = o.chimc || '#3b2c24';
+    s += `<path d="${rpoly([[cx - cw / 2, base + 16], [cx - cw / 2, top], [cx + cw / 2, top], [cx + cw / 2, base + 16]], 2)}" fill="${cc}"/>`;
+    s += `<path d="${rpoly([[cx - cw * .62, top + cw * .24], [cx - cw * .62, top], [cx + cw * .62, top], [cx + cw * .62, top + cw * .24]], 2)}" fill="${cc}"/>`;
+    s += `<path d="${cr([[cx - cw * .72, top + 2], [cx - cw * .45, top - cw * .3], [cx + cw * .05, top - cw * .4], [cx + cw * .55, top - cw * .26], [cx + cw * .74, top + 2], [cx, top + cw * .12]], true)}" fill="${o.snow}"/>`;
+    smk.push([cx, top - cw * .35, Math.max(.22, sc)]);
+  }
+  const wd = rpoly([[L, gy + 12], [L, T], [x, ay + rb * .4], [Rt, T], [Rt, gy + 12]], [3, 2, 4, 2, 3]);
+  s += `<path d="${wd}" fill="${o.wall}"/><path d="${wd}" fill="url(#wsx)"/><path d="${wd}" fill="url(#wsh)"/>`;
+  if (o.pil) {
+    const pw = w * .045;
+    s += `<rect x="${fx(L)}" y="${fx(T)}" width="${fx(pw)}" height="${fx(h + 12)}" fill="${o.frame}"/><rect x="${fx(Rt - pw)}" y="${fx(T)}" width="${fx(pw)}" height="${fx(h + 12)}" fill="${o.frame}"/>
+      <rect x="${fx(L - 6)}" y="${fx(T - 4)}" width="${fx(w + 12)}" height="12" rx="3" fill="${o.frame}"/>`;
+  }
+  if (o.band) s += `<rect x="${fx(L - 4)}" y="${fx(T + o.band * h - 5)}" width="${fx(w + 8)}" height="10" rx="3" fill="${o.frame}"/>`;
+  if (o.gable === 'round') {
+    const g0 = T - rh * .38, r = rh * .17;
+    s += `<circle cx="${x}" cy="${fx(g0)}" r="${fx(r + 4)}" fill="${o.frame}"/><circle cx="${x}" cy="${fx(g0)}" r="${fx(r)}" fill="#0e1813"/><circle class="hw" data-i="${id}" opacity="${lit0}" cx="${x}" cy="${fx(g0)}" r="${fx(r)}" fill="url(#wl)"/>
+      <path d="M${x} ${fx(g0 - r)}V${fx(g0 + r)}M${fx(x - r)} ${fx(g0)}H${fx(x + r)}" stroke="${o.frame}" stroke-width="2.5"/>`;
+    gl += `<circle class="hg" data-i="${id}" opacity="${lit0}" cx="${x}" cy="${fx(g0)}" r="${fx(r * 3.2)}" fill="url(#wg)"/>`;
+  }
+  o.wins.forEach(([ux, uy, ww, wh, arch, lit = lit0], wi) => {
+    const cx = L + ux * w, cy = T + uy * h, l = cx - ww / 2, r = cx + ww / 2, t = cy - wh / 2, b = cy + wh / 2, p = Math.max(3, ww * .09);
+    const shp = (l, t, r, b, rad) => arch ? `M${fx(l)} ${fx(b)}L${fx(l)} ${fx(t + (r - l) / 2)}A${fx((r - l) / 2)} ${fx((r - l) / 2)} 0 0 1 ${fx(r)} ${fx(t + (r - l) / 2)}L${fx(r)} ${fx(b)}Z` : rpoly([[l, b], [l, t], [r, t], [r, b]], rad);
+    s += `<path d="${shp(l - p, t - p, r + p, b + p, 5)}" fill="${o.frame}"/><path d="${shp(l, t, r, b, 2)}" fill="#0e1813"/>`;
+    let inn = `<path d="${shp(l, t, r, b, 2)}" fill="url(#wl)"/>`;
+    if (ww > 30) {
+      const ct = t + (arch ? ww * .32 : wh * .05);
+      inn += `<path d="M${fx(l)} ${fx(ct)}Q${fx(l + ww * .3)} ${fx(ct + wh * .25)} ${fx(l + ww * .1)} ${fx(b)}L${fx(l)} ${fx(b)}Z" fill="#9b2c1b" opacity=".82"/><path d="M${fx(r)} ${fx(ct)}Q${fx(r - ww * .3)} ${fx(ct + wh * .25)} ${fx(r - ww * .1)} ${fx(b)}L${fx(r)} ${fx(b)}Z" fill="#9b2c1b" opacity=".82"/>`;
+    }
+    if (o.santa === wi) inn += santaWin(cx, l, r, t, b, ww, wh);
+    s += `<g class="hw" data-i="${id}" opacity="${lit}">${inn}</g>`;
+    const my = arch ? t + ww / 2 + (wh - ww / 2) * .18 : t + wh * .45;
+    s += `<path d="M${fx(cx)} ${fx(t)}V${fx(b)}M${fx(l)} ${fx(my)}H${fx(r)}" stroke="${o.frame}" stroke-width="${fx(Math.max(2, ww * .06))}"/>`;
+    const sy = b + p;
+    s += `<path d="${cr([[l - p - 3, sy + 1], [l - p, sy - 4], [cx - ww * .2, sy - 6 - R() * 3], [cx + ww * .22, sy - 5 - R() * 3], [r + p, sy - 4], [r + p + 3, sy + 1], [cx, sy + 3]], true)}" fill="${o.snow}"/>`;
+    gl += `<ellipse class="hg" data-i="${id}" opacity="${lit}" cx="${fx(cx)}" cy="${fx(cy)}" rx="${fx(ww * 1.6)}" ry="${fx(wh * 1.3)}" fill="url(#wg)"/>`;
+    wins.push([cx, cy]);
+  });
+  if (o.door) {
+    const [dw, dh, ux = .5] = o.door, dx = L + ux * w, l = dx - dw / 2, r = dx + dw / 2, t = gy - dh, b = gy + 4, p = Math.max(3, dw * .08);
+    const ap = (l, t, r, b) => `M${fx(l)} ${fx(b)}L${fx(l)} ${fx(t + (r - l) / 2)}A${fx((r - l) / 2)} ${fx((r - l) / 2)} 0 0 1 ${fx(r)} ${fx(t + (r - l) / 2)}L${fx(r)} ${fx(b)}Z`;
+    s += `<path d="${ap(l - p, t - p, r + p, b)}" fill="${o.frame}"/><path d="${ap(l, t, r, b)}" fill="#3a2315"/><path d="M${fx(dx)} ${fx(t + 3)}V${fx(b)}" stroke="#25160c" stroke-width="${fx(Math.max(1.5, dw * .035))}"/>`;
+    if (dw > 40) {
+      s += `<rect x="${fx(l + dw * .1)}" y="${fx(t + dh * .45)}" width="${fx(dw * .3)}" height="${fx(dh * .35)}" rx="3" fill="none" stroke="#25160c" stroke-width="2.5"/><rect x="${fx(r - dw * .4)}" y="${fx(t + dh * .45)}" width="${fx(dw * .3)}" height="${fx(dh * .35)}" rx="3" fill="none" stroke="#25160c" stroke-width="2.5"/>`;
+      const wy = t + dw * .62, wr = dw * .24;
+      s += `<circle cx="${fx(dx)}" cy="${fx(wy)}" r="${fx(wr)}" fill="none" stroke="#1d5530" stroke-width="${fx(dw * .11)}"/><circle cx="${fx(dx)}" cy="${fx(wy)}" r="${fx(wr)}" fill="none" stroke="#2f7a45" stroke-width="${fx(dw * .05)}" stroke-dasharray="4 5"/>`;
+      for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + .3; s += `<circle cx="${fx(dx + Math.cos(a) * wr)}" cy="${fx(wy + Math.sin(a) * wr)}" r="${fx(dw * .03)}" fill="#e0412a"/>`; }
+      s += `<path d="M${fx(dx)} ${fx(wy + wr)}l${fx(-dw * .1)} ${fx(dw * .1)}l${fx(dw * .02)} ${fx(-dw * .14)}Z M${fx(dx)} ${fx(wy + wr)}l${fx(dw * .1)} ${fx(dw * .1)}l${fx(-dw * .02)} ${fx(-dw * .14)}Z" fill="#c8331f"/>
+        <circle cx="${fx(r - dw * .14)}" cy="${fx(t + dh * .62)}" r="3.5" fill="#e9c46a"/>`;
+    }
+    s += `<path d="${cr([[l - dw * .25, gy + 14], [l - dw * .18, gy - 2], [dx - 10, gy - 7], [r + dw * .18, gy - 2], [r + dw * .25, gy + 14], [dx, gy + 18]], true)}" fill="${o.snow}"/>`;
+    gl += `<ellipse class="hg" data-i="${id}" opacity="${lit0}" cx="${fx(dx)}" cy="${fx(t + dh * .5)}" rx="${fx(dw * 1.4)}" ry="${fx(dh * .9)}" fill="url(#wg)"/>`;
+  }
+  // roof edges and the snow sitting on them
+  const A = [L - ov, T + 14], C = [Rt + ov, T + 14];
+  s += `<path d="M${fx(A[0])} ${fx(A[1])}L${x} ${fx(ay)}L${fx(C[0])} ${fx(C[1])}" fill="none" stroke="${o.roof}" stroke-width="${fx(rb)}" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M${fx(A[0])} ${fx(A[1] + rb * .36)}L${x} ${fx(ay + rb * .36)}L${fx(C[0])} ${fx(C[1] + rb * .36)}" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="${fx(rb * .28)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const sn = [], N = Math.max(4, Math.round(w / 40));
+  for (let k = 0; k <= N; k++) { const u = k / N; sn.push([lerp(A[0] - rb * .3, x, u), lerp(A[1], ay, u) - rb * (.5 + R() * .24)]); }
+  for (let k = 1; k <= N; k++) { const u = k / N; sn.push([lerp(x, C[0] + rb * .3, u), lerp(ay, C[1], u) - rb * (.5 + R() * .24)]); }
+  s += `<path d="${cr(sn)}" fill="none" stroke="${o.snow}" stroke-width="${fx(rb * 1.08)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (let k = 0; k < N * 2; k++) {
+    const side = k % 2 ? 1 : -1, px = lerp(x, side < 0 ? A[0] : C[0], .1 + R() * .82), py = roofY(px) + rb * .4;
+    s += `<ellipse cx="${fx(px)}" cy="${fx(py)}" rx="${fx(rb * (.22 + R() * .2))}" ry="${fx(rb * (.3 + R() * .32))}" fill="${o.snow}"/>`;
+  }
+  for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const ix = (side < 0 ? A[0] + 6 : C[0] - 6) - side * k * rb * (1 + R() * .6), iy = roofY(ix) + rb * .42, len = rb * (.7 + R() * 1.3), iw = Math.max(1.5, rb * .16);
+    s += `<path d="M${fx(ix - iw)} ${fx(iy)}L${fx(ix + iw)} ${fx(iy)}L${fx(ix)} ${fx(iy + len)}Z" fill="#dcece6" opacity=".85"/>`;
+  }
+  if (o.lights) {
+    const n = Math.max(5, Math.round(w / 28)), cols = ['#ff5a3c', '#ffd27a', '#55d08a', '#ffd27a', '#ff8a4c'], wire = [];
+    let bl = '', bg = '';
+    for (const side of [-1, 1]) for (let k = 0; k <= n; k++) {
+      if (side > 0 && k === 0) continue;
+      const u = k / n, px = side < 0 ? lerp(A[0] + rb, x, u) : lerp(x, C[0] - rb, u), py = roofY(px) + rb * .68, br = Math.max(2, 3.2 * sc + 1), c = cols[(k + (side > 0 ? 2 : 0)) % 5], ph = fx(k * 1.7 + side * 2);
+      wire.push([px, py]);
+      bl += `<circle class="bulb" data-p="${ph}" cx="${fx(px)}" cy="${fx(py + br)}" r="${fx(br)}" fill="${c}"/>`;
+      bg += `<circle class="bulbg" data-p="${ph}" cx="${fx(px)}" cy="${fx(py + br)}" r="${fx(br * 3.4)}" fill="${c}" opacity=".3"/>`;
+    }
+    const wp = [];
+    wire.forEach((q, k) => { wp.push(q); if (k < wire.length - 1) wp.push([(q[0] + wire[k + 1][0]) / 2, (q[1] + wire[k + 1][1]) / 2 + 4 * Math.max(.5, sc)]); });
+    s += `<g class="hw" data-i="${id}" opacity="${lit0}"><path d="${cr(wp)}" fill="none" stroke="#1a120c" stroke-width="${fx(Math.max(1.2, 2 * sc))}"/>${bl}</g>`;
+    gl += `<g class="hw" data-i="${id}" opacity="${lit0}">${bg}</g>`;
+  }
+  const dr = [], M = Math.max(5, Math.round(w / 35));
+  for (let k = 0; k <= M; k++) dr.push([L - 20 + k * (w + 40) / M, gy - 2 - R() * 9 * Math.max(.5, sc)]);
+  s += `<path d="${cr(dr)}L${fx(Rt + 20)} ${fx(gy + 40)}L${fx(L - 20)} ${fx(gy + 40)}Z" fill="${o.ground}"/>`;
+  return { s, gl, smk, wins, gable: [x, T - rh * .38], T, ay };
+}
+
+function lamp(x, gy, h) {
+  const top = gy - h;
+  return {
+    s: `<path d="M${x - 5} ${gy} L${x - 3.5} ${top} L${x + 3.5} ${top} L${x + 5} ${gy} Z" fill="#1e1a16"/>
+      <path d="${rpoly([[x - 16, gy + 4], [x - 12, gy - 16], [x + 12, gy - 16], [x + 16, gy + 4]], 3)}" fill="#1e1a16"/>
+      <path d="${rpoly([[x - 14, top - 2], [x - 19, top - 46], [x + 19, top - 46], [x + 14, top - 2]], 3)}" fill="#ffe4a0"/>
+      <path d="M${x - 16} ${top - 24} H${x + 16} M${x} ${top - 46} V${top - 2}" stroke="#1e1a16" stroke-width="2.5"/>
+      <path d="${rpoly([[x - 26, top - 42], [x, top - 66], [x + 26, top - 42]], 4)}" fill="#1e1a16"/>
+      <path d="${cr([[x - 25, top - 46], [x - 12, top - 66], [x + 4, top - 72], [x + 22, top - 52], [x, top - 58]], true)}" fill="#eaf2ed"/>`,
+    gl: `<circle cx="${x}" cy="${top - 24}" r="170" fill="url(#lampg)"/><ellipse cx="${x}" cy="${gy + 8}" rx="150" ry="34" fill="url(#wg)"/>`
+  };
+}
+
+function fence(R, g, x0, x1, step, hh, gaps = []) {
+  let s = '', top = [], mid = [];
+  const flush = () => { if (top.length > 1) s += `<path d="${cr(top)}" stroke="#2b1d13" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${cr(mid)}" stroke="#2b1d13" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${cr(top.map(([x, y]) => [x, y - 5]))}" stroke="#eef4f0" stroke-width="4.5" fill="none" stroke-linecap="round"/>`; top = []; mid = []; };
+  for (let x = x0; x <= x1; x += step) {
+    if (gaps.some(([a, b]) => x > a && x < b)) { flush(); continue; }
+    const y = g(x), ln = (R() - .5) * 5;
+    s += `<path d="${rpoly([[x - 6, y + 6], [x - 5 + ln, y - hh], [x + 5 + ln, y - hh], [x + 6, y + 6]], 3)}" fill="#2b1d13"/>
+      <path d="${cr([[x - 9 + ln, y - hh + 3], [x - 6 + ln, y - hh - 6], [x + ln, y - hh - 9 - R() * 3], [x + 7 + ln, y - hh - 5], [x + 9 + ln, y - hh + 3], [x + ln, y - hh + 1]], true)}" fill="#eef4f0"/>`;
+    top.push([x, y - hh * .72]); mid.push([x, y - hh * .32]);
+  }
+  flush();
+  return s;
+}
+
+function smoke(list, t) {
+  let s = '';
+  list.forEach(([x, y, sc], j) => {
+    for (let k = 0; k < 9; k++) {
+      const a = (t * .4 + k / 9 + j * .37) % 1, px = x + (Math.sin(a * 4 + j + k) * 10 + a * 70) * sc, py = y - a * 200 * sc, r = (7 + a * 30) * sc, op = .3 * (1 - a) * Math.min(1, a * 6);
+      s += `<circle cx="${fx(px)}" cy="${fx(py)}" r="${fx(r)}" fill="#cfdad3" opacity="${op.toFixed(3)}"/>`;
+    }
+  });
+  return s;
+}
+function bulbs(t, sc) {
+  $$(sc + ' .bulb').forEach(b => b.setAttribute('opacity', (.5 + .5 * (.5 + .5 * Math.sin(t * 4.2 + +b.dataset.p))).toFixed(2)));
+  $$(sc + ' .bulbg').forEach(b => b.setAttribute('opacity', (.12 + .22 * (.5 + .5 * Math.sin(t * 4.2 + +b.dataset.p))).toFixed(2)));
+}
+
+let FL = [], CTX, GX, GR = [];
 window.setup = () => {
-  // A: city
-  const R = rng(7);
-  let bld = '', wins = '';
-  const B = [[-20, 1290, 150], [120, 1200, 130], [240, 1330, 110], [740, 1250, 120], [850, 1150, 140], [980, 1300, 130]];
-  B.forEach(([x, y, w]) => { bld += `<rect x="${x}" y="${y}" width="${w}" height="${1920 - y}" fill="#081109"/>`;
-    for (let yy = y + 30; yy < 1840; yy += 56) for (let xx = x + 18; xx < x + w - 24; xx += 36) if (R() > .45) wins += `<rect class="cw" data-p="${(R() * 6).toFixed(2)}" x="${xx}" y="${yy}" width="16" height="24" rx="2" fill="#f3c96a"/>`; });
-  $('#sA').innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${starsSvg(3, 120, 1100)}</svg>
-    <div class="moon" style="left:790px;top:430px;width:200px;height:200px"><i style="left:50px;top:60px;width:40px;height:40px"></i><i style="left:120px;top:120px;width:26px;height:26px"></i></div>
-    <svg width="1080" height="1920" style="position:absolute;left:0;top:0">${bld}${wins}
-      <rect x="350" y="820" width="380" height="1100" fill="#0b170e"/><rect x="350" y="812" width="380" height="16" fill="#e9f0ea" opacity=".85"/>
-      <rect x="470" y="990" width="140" height="84" rx="6" fill="#ffd98a"/><rect x="470" y="990" width="140" height="84" rx="6" fill="url(#glowW)"/>
-      <g opacity=".75">${[0, 1, 2, 3, 4, 5, 6].map(r => [0, 1, 2, 3].map(c => (r === 2 && (c === 1 || c === 2)) ? '' : `<rect x="${380 + c * 88}" y="${900 + r * 120}" width="40" height="56" rx="4" fill="#1a2a1e"/>`).join('')).join('')}</g>
-      <defs><radialGradient id="glowW"><stop offset="0" stop-color="#fff7d8"/><stop offset="1" stop-color="#f0b84a"/></radialGradient></defs>
-      <rect x="0" y="1830" width="1080" height="90" fill="#dfe8e1" opacity=".18"/></svg>
-    <div style="position:absolute;left:440px;top:668px;width:200px;text-align:center"><img src="../brand/crest.png" style="width:74px;filter:drop-shadow(0 0 20px rgba(240,212,136,.6))"><div style="font-family:var(--sans);font-weight:700;font-size:30px;letter-spacing:.42em;padding-left:.42em;color:#f0d488;text-shadow:0 0 18px rgba(240,212,136,.8)">MRTI</div></div>
-    <div class="tA"><div class="k">24 DE DEZEMBRO</div><div class="ln a"><span>Noite de Natal…</span></div><div class="ln b"><span class="metal">e ainda tem luz acesa na MRTI.</span></div></div>`;
+  // A: a hillside town at night, the MRTI house in the middle
+  {
+    const R = rng(7), SN = '#eaf2ed';
+    const gF = x => 1188 + 36 * Math.sin(x / 230 + 1.2) + 16 * Math.sin(x / 95 + .4) + 6 * Math.sin(x / 41);
+    const gM = x => 1345 + 40 * Math.sin(x / 300 + 2.1) + 14 * Math.sin(x / 120 + 1);
+    const gN = x => 1592 + 16 * Math.sin(x / 380 + .3) + 7 * Math.sin(x / 150 + 2);
+    const gB = x => 1862 + 32 * Math.sin(x / 260 + 3) + 12 * Math.sin(x / 90);
+    SMK.Af = []; SMK.Am = []; SMK.An = [];
+    // far hill: small houses, a chapel and street lights
+    let far = '', farG = '';
+    const FP = [['#5a3329', '#d9cfba', '#2a1c17'], ['#665d48', '#2c2a24', '#2d1f19'], ['#35503f', '#d9cfba', '#2a1c17'], ['#77766b', '#2f3a33', '#2d1f19']];
+    [[30, 60, 42], [98, 70, 50], [170, 52, 38], [832, 62, 44], [900, 54, 40], [970, 74, 52], [1048, 60, 44]].forEach(([x, w, h], i) => {
+      const p = FP[i % 4], hh = house(R, { x, gy: gF(x) + 8, w, h, rh: h * .62, wall: p[0], frame: p[1], roof: p[2], snow: '#cfdcd4', ground: '#48614f', chim: [1, 0, -1, 1, 0, -1, 1][i], wins: [[.5, .56, w * .24, h * .32, 0, i === 2 ? 0 : 1]] });
+      far += hh.s; farG += hh.gl; SMK.Af.push(...hh.smk);
+    });
+    {
+      const x = 262, gy = gF(x) + 6, c = house(R, { x, gy, w: 86, h: 66, rh: 30, wall: '#cfcbb8', frame: '#2b3d48', roof: '#2d1f19', snow: '#dbe5df', ground: '#48614f', wins: [[.2, .45, 12, 20, 1], [.8, .45, 12, 20, 1]], door: [18, 32, .5] });
+      const tw = rpoly([[x - 15, gy - 58], [x - 15, gy - 128], [x + 15, gy - 128], [x + 15, gy - 58]], 2);
+      far += c.s + `<path d="${tw}" fill="#cfcbb8"/><path d="${tw}" fill="url(#wsx)"/>
+        <path d="M${x - 6} ${gy - 90}V${gy - 104}A6 6 0 0 1 ${x + 6} ${gy - 104}V${gy - 90}Z" fill="url(#wl)"/>
+        <path d="M${x - 20} ${gy - 126}L${x} ${gy - 166}L${x + 20} ${gy - 126}Z" fill="#2d1f19"/>
+        <path d="${cr([[x - 21, gy - 125], [x - 9, gy - 148], [x, gy - 166], [x + 9, gy - 148], [x + 21, gy - 125]])}" fill="none" stroke="#dbe5df" stroke-width="5" stroke-linecap="round"/>
+        <path d="M${x} ${gy - 168}V${gy - 190}M${x - 7} ${gy - 182}H${x + 7}" stroke="#e9c46a" stroke-width="3" stroke-linecap="round"/>`;
+      farG += c.gl + `<circle cx="${x}" cy="${gy - 97}" r="26" fill="url(#wg)"/>`;
+    }
+    let dots = '';
+    for (let k = 0; k < 18; k++) { const x = R() * 1080; dots += `<circle class="cw" data-p="${fx(R() * 6)}" cx="${fx(x)}" cy="${fx(gF(x) + 16 + R() * 30)}" r="${fx(1.6 + R() * 1.6)}" fill="#ffd98a"/>`; }
+    // middle hill: pines and two cottages
+    let mid = '', midG = '';
+    [[22, 175], [80, 138], [300, 155], [352, 112], [760, 118], [808, 152], [1000, 180], [1064, 140]].forEach(([x, h]) => mid += pine(R, x, gM(x) + 10, h, h * .52, '#17321f', '#b4c6bb'));
+    [[205, 120, 82, ['#6b2a20', '#e2d7c2', '#2e211b'], 1], [880, 130, 88, ['#3c5a46', '#e2d7c2', '#2e211b'], -1]].forEach(([x, w, h, p, ch]) => {
+      const hh = house(R, { x, gy: gM(x) + 8, w, h, rh: h * .6, wall: p[0], frame: p[1], roof: p[2], snow: '#e0e9e3', ground: '#9db2a5', chim: ch, wins: [[.28, .5, w * .2, h * .3, 0], [.72, .5, w * .2, h * .3, 0]] });
+      mid += hh.s; midG += hh.gl; SMK.Am.push(...hh.smk);
+    });
+    // front: the MRTI house between two neighbours, fence, lamp
+    const NL = house(R, { x: 105, gy: 1608, w: 280, h: 250, rh: 115, wall: '#8a3223', frame: '#e4d9c4', roof: '#3b2a22', snow: SN, ground: '#dbe6e0', chim: -1, lights: true, gable: 'round', wins: [[.27, .45, 64, 86, 0], [.73, .45, 64, 86, 0]] });
+    const NR = house(R, { x: 978, gy: 1606, w: 290, h: 268, rh: 120, wall: '#b08636', frame: '#2d4a39', roof: '#5b2a1e', snow: SN, ground: '#dbe6e0', chim: 1, gable: 'round', wins: [[.28, .42, 66, 92, 1], [.72, .42, 66, 92, 1]] });
+    const M = house(R, { x: 540, gy: 1580, w: 440, h: 432, rh: 152, wall: '#d8d9cc', frame: '#2c5870', roof: '#7a3322', snow: SN, ground: '#dbe6e0', pil: true, band: .47, chim: 1, lights: true, santa: 1,
+      wins: [[.2, .22, 76, 112, 1], [.5, .22, 92, 130, 1], [.8, .22, 76, 112, 1], [.2, .73, 76, 112, 0], [.8, .73, 76, 112, 0]], door: [94, 168, .5] });
+    SMK.An.push(...NL.smk, ...NR.smk, ...M.smk);
+    const L = lamp(790, 1712, 290), W = M.wins[1];
+    window.WA = W;
+    const near = `<path d="${hillD(gN)}" fill="url(#hn)"/>${hillRim(gN, '#ffffff', 5, .5)}
+      <path d="${cr([[508, 1590], [572, 1590], [596, 1660], [640, 1760], [628, 1950], [436, 1950], [474, 1760], [482, 1660]], true)}" fill="url(#pathg)"/>
+      ${NL.s}${NR.s}${M.s}
+      <circle cx="540" cy="${fx(M.gable[1] + 4)}" r="56" fill="#2c5870"/><circle cx="540" cy="${fx(M.gable[1] + 4)}" r="49" fill="#0d1a12" stroke="#e9c46a" stroke-width="3"/>
+      <rect x="468" y="1362" width="144" height="36" rx="6" fill="#0d1a12" stroke="#e9c46a" stroke-width="2.5"/>
+      <text x="543" y="1388" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" letter-spacing="6" fill="#f0d488">MRTI</text>
+      <g id="smAn" filter="url(#soft)"></g>
+      ${fence(R, x => gN(x) + 116, -30, 1110, 74, 62, [[448, 632]])}${L.s}
+      <g style="mix-blend-mode:screen">${NL.gl}${NR.gl}${M.gl}${L.gl}<ellipse cx="${fx(W[0])}" cy="${fx(W[1])}" rx="150" ry="170" fill="url(#wg)"/></g>`;
+    let fg = pine(R, -30, 1930, 740, 370, '#0c1f14', '#8fa699') + pine(R, 1100, 1960, 820, 410, '#0c1f14', '#8fa699') + pine(R, 170, 1990, 300, 170, '#0e2417', '#9fb4a8');
+    fg += `<path d="${hillD(gB)}" fill="url(#hb)"/>${hillRim(gB, '#ffffff', 6, .45)}`;
+    const lay = (d, inner) => `<div class="lay" data-d="${d}" style="transform-origin:${fx(W[0])}px ${fx(W[1])}px">${inner}</div>`;
+    const sv = inner => `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${inner}</svg>`;
+    $('#sA').innerHTML = lay(.15, sv(starsSvg(3, 130, 1150)) + `<div class="moon" style="left:800px;top:470px;width:190px;height:190px"><i style="left:46px;top:56px;width:38px;height:38px"></i><i style="left:112px;top:112px;width:24px;height:24px"></i></div>`) +
+      lay(.45, sv(`<path d="${hillD(gF)}" fill="url(#hf)"/>${hillRim(gF, '#a9c2b4', 3, .35)}${dots}${far}<g id="smAf" filter="url(#soft)"></g><g style="mix-blend-mode:screen">${farG}</g>`) + `<div class="mist" style="top:1150px"></div>`) +
+      lay(.72, sv(`<path d="${hillD(gM)}" fill="url(#hm)"/>${hillRim(gM, '#e8f0eb', 4, .4)}${mid}<g id="smAm" filter="url(#soft)"></g><g style="mix-blend-mode:screen">${midG}</g>`) + `<div class="mist" style="top:1320px;opacity:.7"></div>`) +
+      lay(1, sv(near) + `<img src="../brand/crest.png" style="position:absolute;left:${fx(540 - 34)}px;top:${fx(M.gable[1] + 4 - 40)}px;width:68px;filter:drop-shadow(0 0 10px rgba(240,212,136,.55))">`) +
+      lay(1.5, sv(fg)) +
+      `<div class="tA"><div class="k">24 DE DEZEMBRO</div><div class="ln a"><span>Noite de Natal…</span></div><div class="ln b"><span class="metal">e ainda tem luz acesa na MRTI.</span></div></div>`;
+  }
   // B: office
   const ROWS = [['Presentes embalados', '100%'], ['Rota de entrega', 'otimizada'], ['Folha dos duendes', 'paga'], ['13º das renas', 'pago'], ['Caixa do Polo Norte', 'no azul']];
-  let tree = `<path d="M130 0 L 210 120 L 50 120 Z M130 70 L 238 230 L 22 230 Z M130 170 L 262 360 L -2 360 Z M130 290 L 286 500 L -26 500 Z" fill="url(#tree)"/>`;
+  let tree = pine(rng(3), 130, 505, 525, 310, 'url(#tree)', '#3f8a52');
   const TB = [[100, 110, 'ball'], [168, 200, 'ballr'], [80, 260, 'ball'], [200, 330, 'ball'], [60, 410, 'ballr'], [150, 440, 'ball'], [240, 470, 'ballr'], [120, 320, 'ballr']];
   tree += TB.map(([x, y, g]) => `<circle cx="${x}" cy="${y}" r="17" fill="url(#${g})"/>`).join('');
   const LT = []; for (let i = 0; i < 26; i++) { const yy = 60 + i * 17, half = 20 + yy * .27, xx = 130 + Math.sin(i * 1.9) * half * .9; LT.push(`<circle class="lt" data-p="${i % 4}" cx="${xx.toFixed(0)}" cy="${yy}" r="6" fill="#ffe7a0"/>`); }
@@ -285,21 +540,36 @@ window.setup = () => {
     <div class="desk"></div>
     <div class="cap"><div class="ln a"><span>Até o Papai Noel deixou</span></div><div class="ln b"><span class="metal">tudo em dia com a MRTI.</span></div></div>
     <div class="bub"><div class="x1">Ho ho ho!</div><div class="x2">Tudo em dia.<br><em>Partiu entregar!</em></div></div>`;
-  // C: sleigh + houses
-  const H = [[60, 1450, 190, 150], [270, 1500, 170, 130], [460, 1430, 200, 160], [680, 1490, 170, 140], [870, 1440, 190, 150]];
-  let hs = `<path d="M -20 1560 Q 270 1470 540 1540 T 1100 1520 L 1100 1920 L -20 1920 Z" fill="#0a150d"/>`;
-  H.forEach(([x, y, w, h], i) => {
-    hs += `<rect x="${x + w * .66}" y="${y - h * .62}" width="26" height="${h * .5}" fill="#13221a"/><rect x="${x + w * .66 - 4}" y="${y - h * .62 - 8}" width="34" height="12" fill="#e9f0ea"/>
-      <path d="M ${x - 16} ${y} L ${x + w / 2} ${y - h * .58} L ${x + w + 16} ${y} Z" fill="#0d1a12"/><path d="M ${x - 16} ${y} L ${x + w / 2} ${y - h * .58} L ${x + w + 16} ${y} L ${x + w + 4} ${y + 8} L ${x + w / 2} ${y - h * .58 + 16} L ${x - 4} ${y + 8} Z" fill="#e9f0ea"/>
-      <rect x="${x}" y="${y}" width="${w}" height="${1920 - y}" fill="#14261a"/>
-      <rect class="hw" data-i="${i}" x="${x + 22}" y="${y + 34}" width="${w * .3}" height="${h * .32}" rx="4" fill="#1d3024"/><rect class="hw" data-i="${i}" x="${x + w - 22 - w * .3}" y="${y + 34}" width="${w * .3}" height="${h * .32}" rx="4" fill="#1d3024"/>
-      <rect x="${x + w / 2 - 20}" y="${y + h * .48}" width="40" height="${h * .52}" rx="6" fill="#0b1610"/>`;
-  });
-  hs += `<rect x="-20" y="1750" width="1120" height="200" fill="#dfe8e1" opacity=".22"/>`;
-  $('#sC').innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${starsSvg(11, 140, 1300)}</svg>
-    <div class="moon" style="left:290px;top:520px;width:500px;height:500px"><i style="left:110px;top:130px;width:80px;height:80px"></i><i style="left:290px;top:260px;width:54px;height:54px"></i><i style="left:200px;top:340px;width:36px;height:36px"></i></div>
-    <svg width="1080" height="1920" style="position:absolute;left:0;top:0"><g id="trail"></g><g id="teamw">${SLEIGH}</g><g id="drops"></g>${hs}<g id="hglow"></g><defs><radialGradient id="hg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs></svg>
-    <div class="tC"><div class="ln a"><span>Pra sua casa…</span></div><div class="ln b"><span class="metal">pra sua família.</span></div></div>`;
+  // C: the sleigh over the village, the houses light up one by one
+  {
+    const R = rng(31), SN = '#eaf2ed';
+    const gF = x => 1430 + 28 * Math.sin(x / 210 + .5) + 11 * Math.sin(x / 80);
+    const gV = x => 1600 + 24 * Math.sin(x / 260 + 1) + 9 * Math.sin(x / 110 + 2);
+    const gB = x => 1808 + 24 * Math.sin(x / 300 + 1.5) + 9 * Math.sin(x / 95);
+    SMK.C = [];
+    let far = `<path d="${hillD(gF)}" fill="url(#hf)"/>${hillRim(gF, '#a9c2b4', 3, .35)}`, farG = '';
+    [[40, 34, 180], [150, 40, 120], [930, 40, 150], [1050, 34, 170]].forEach(([x, h]) => far += pine(R, x, gF(x) + 8, h * 2.4, h * 1.25, '#1b3626', '#9fb4a8'));
+    [[95, 50, 36], [880, 50, 36], [990, 44, 32]].forEach(([x, w, h]) => {
+      const hh = house(R, { x, gy: gF(x) + 6, w, h, rh: h * .6, wall: '#4f3a30', frame: '#2a2622', roof: '#2a1c17', snow: '#cfdcd4', ground: '#48614f', chim: 1, wins: [[.5, .56, w * .24, h * .32, 0, 1]] });
+      far += hh.s; farG += hh.gl; SMK.C.push(...hh.smk);
+    });
+    let vil = `<path d="${hillD(gV)}" fill="url(#hn)"/>${hillRim(gV, '#ffffff', 5, .45)}`, glow = '';
+    [[12, 360], [228, 330], [438, 320], [652, 325], [866, 330], [1072, 360]].forEach(([x, h]) => vil += pine(R, x, gV(x) + 4, h, h * .5, '#132a1c', '#b4c6bb'));
+    const HS = [[118, 205, 240, 104, '#8a3223', '#e4d9c4', '#3b2a22', 1], [330, 172, 205, 92, '#b08636', '#2d4a39', '#5b2a1e', -1], [545, 232, 270, 120, '#d8d9cc', '#2c5870', '#7a3322', 1],
+      [760, 172, 205, 92, '#3c5a46', '#e4d9c4', '#2e211b', 1], [964, 205, 240, 104, '#3d4f63', '#e4d9c4', '#2e211b', -1]];
+    window.HC = [];
+    HS.forEach(([x, w, h, rh, wall, frame, roof, ch], i) => {
+      const hh = house(R, { x, gy: gV(x) + 8, w, h, rh, wall, frame, roof, snow: SN, ground: '#dbe6e0', chim: ch, id: i, lit: 0, lights: true, gable: 'round', pil: i === 2,
+        wins: [[.24, .3, w * .19, h * .24, i === 2 ? 1 : 0], [.76, .3, w * .19, h * .24, i === 2 ? 1 : 0], [.24, .72, w * .19, h * .24, 0], [.76, .72, w * .19, h * .24, 0]], door: [w * .17, h * .36, .5], band: .5 });
+      vil += hh.s; glow += hh.gl; SMK.C.push(...hh.smk); window.HC.push(hh.gable);
+    });
+    const bank = `<path d="${hillD(gB)}" fill="url(#hb)"/>${hillRim(gB, '#ffffff', 6, .45)}${fence(R, x => gB(x) + 34, -30, 1110, 80, 56, [])}`;
+    $('#sC').innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0">${starsSvg(11, 140, 1350)}</svg>
+      <div class="moon" style="left:290px;top:520px;width:500px;height:500px"><i style="left:110px;top:130px;width:80px;height:80px"></i><i style="left:290px;top:260px;width:54px;height:54px"></i><i style="left:200px;top:340px;width:36px;height:36px"></i></div>
+      <svg width="1080" height="1920" style="position:absolute;left:0;top:0"><g id="trail"></g><g id="teamw">${SLEIGH}</g>
+        ${far}<g style="mix-blend-mode:screen">${farG}</g>${vil}<g id="smC" filter="url(#soft)"></g><g style="mix-blend-mode:screen">${glow}<g id="hglow"></g></g>${bank}<g id="drops"></g></svg>
+      <div class="tC"><div class="ln a"><span>Pra sua casa…</span></div><div class="ln b"><span class="metal">pra sua família.</span></div></div>`;
+  }
   // D + E: greeting
   const BK = [[130, 380, 110, .2], [960, 520, 140, .16], [80, 1000, 90, .14], [1010, 1150, 120, .14], [540, 120, 180, .1], [200, 1500, 120, .1], [900, 1600, 100, .1]];
   const garland = bauble('g0', 70, 140, 36, true) + bauble('g1', 160, 260, 26, false) + bauble('g2', 240, 80, 20, false) + bauble('g3', 1010, 170, 38, false) + bauble('g4', 930, 70, 22, true) + bauble('g5', 850, 230, 20, false);
@@ -315,6 +585,8 @@ window.setup = () => {
   // snow flakes
   const S = rng(21); FL = Array.from({ length: 190 }, () => ({ x: S() * 1080, y: S() * 1960, r: 1.4 + S() * S() * 5.5, v: 70 + S() * 140, a: 8 + S() * 30, w: .5 + S() * 1.2, p: S() * 6.28, o: .35 + S() * .55 }));
   CTX = $('#snow').getContext('2d');
+  GX = $('#grain').getContext('2d');
+  for (let k = 0; k < 6; k++) { const im = GX.createImageData(540, 960), G = rng(100 + k); for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (G() + G() - 1) * 70; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } GR.push(im); }
   window.CFL = $('#cf').getTotalLength(); $('#cf').style.strokeDasharray = window.CFL;
   return true;
 };
@@ -335,15 +607,16 @@ function snow(t, clip) {
 }
 
 window.render = t => {
-  // ---------- A: the city, then a dive into the MRTI window ----------
+  // ---------- A: the hillside town, then a dive into the MRTI window ----------
   if (show($('#sA'), t < T.B + .05)) {
-    const z = easeIn(prog(t, T.zoom, T.B));
-    $('#sA').style.transform = `scale(${(1 + .04 * prog(t, 0, T.zoom)) * (1 + 7 * z)})`;
-    $('#sA').style.filter = z > 0 ? `brightness(${1 + 1.4 * z}) blur(${4 * z}px)` : '';
-    twinkle('#sA', t);
-    $$('#sA .cw').forEach(w => w.setAttribute('opacity', .35 + .65 * (Math.sin(t * 1.3 + +w.dataset.p * 3) > -.6 ? 1 : .2)));
-    $('.tA .k').style.opacity = easeOut(prog(t, 0, .3)) * (1 - prog(t, T.zoom - .1, T.zoom + .2));
-    rise('.tA .ln > span', .1, t); $('.tA').style.opacity = 1 - prog(t, T.zoom - .1, T.zoom + .2);
+    const push = easeInOut(prog(t, 0, T.B)), z = Math.pow(prog(t, T.zoom, T.B), 2.4), S = (1.1 + .1 * push) * (1 + 8 * z);
+    $$('#sA .lay').forEach(l => { const d = +l.dataset.d; l.style.transform = `translate(${fx((1 - d) * 50 * push)}px,${fx((1 - d) * 28 * push)}px) scale(${Math.pow(S, d).toFixed(4)})`; });
+    $('#sA').style.filter = z > 0 ? `brightness(${fx(1 + .9 * z * z)}) blur(${fx(1.2 * z * z)}px)` : '';
+    twinkle('#sA', t); bulbs(t, '#sA');
+    $$('#sA .cw').forEach(w => w.setAttribute('opacity', (.55 + .45 * Math.sin(t * 2.2 + +w.dataset.p * 3)).toFixed(2)));
+    $('#smAf').innerHTML = smoke(SMK.Af, t); $('#smAm').innerHTML = smoke(SMK.Am, t); $('#smAn').innerHTML = smoke(SMK.An, t);
+    $('.tA .k').style.opacity = easeOut(prog(t, 0, .3));
+    rise('.tA .ln > span', .1, t); $('.tA').style.opacity = 1 - prog(t, T.zoom - .1, T.zoom + .25);
     $$('.tA .ln > span')[1].style.transform = `translateY(${(1 - expoOut(prog(t, .75, 1.3))) * 100}%)`;
   }
   // ---------- B: Santa at the MRTI computers ----------
@@ -386,12 +659,13 @@ window.render = t => {
     for (let k = 1; k <= 26; k++) { const q = p - k * .012; if (q < 0) break; const [tx, ty] = pos(q); const a = 1 - k / 27;
       tr += `<circle cx="${(tx - 100 + (TR() - .5) * 30).toFixed(0)}" cy="${(ty + 20 + (TR() - .5) * 30).toFixed(0)}" r="${(2 + 5 * a * TR()).toFixed(1)}" fill="#ffe39a" opacity="${(a * .9).toFixed(2)}"/>`; }
     $('#trail').innerHTML = tr;
-    const HX = [155, 355, 560, 765, 965], HY = [1500, 1545, 1490, 1540, 1495];
     let dr = '', gl = '';
-    T.lights.slice(0, 5).forEach((a, i) => { const f = prog(t, a - .45, a); if (f > 0 && f < 1) dr += `<path d="${star5(HX[i], lerp(700, HY[i] - 40, easeIn(f)), 16, 6)}" fill="#ffe39a"/><circle cx="${HX[i]}" cy="${lerp(700, HY[i] - 40, easeIn(f))}" r="26" fill="rgba(255,227,154,.3)"/>`;
-      if (t >= a) { const g = Math.exp(-(t - a) * 3); gl += `<circle cx="${HX[i]}" cy="${HY[i] + 50}" r="${130 + 60 * g}" fill="url(#hg)" opacity="${(.55 + .45 * g).toFixed(2)}"/>`; } });
+    T.lights.slice(0, 5).forEach((a, i) => { const [hx, hy] = window.HC[i], f = prog(t, a - .45, a);
+      if (f > 0 && f < 1) { const yy = lerp(700, hy, easeIn(f)); dr += `<path d="${star5(hx, yy, 16, 6)}" fill="#ffe39a"/><circle cx="${hx}" cy="${fx(yy)}" r="26" fill="rgba(255,227,154,.3)"/>`; }
+      if (t >= a) { const g = Math.exp(-(t - a) * 3); gl += `<circle cx="${hx}" cy="${fx(hy)}" r="${fx(80 + 140 * g)}" fill="url(#wg)" opacity="${(.5 + .5 * g).toFixed(2)}"/>`; } });
     $('#drops').innerHTML = dr; $('#hglow').innerHTML = gl;
-    $$('#sC .hw').forEach(w => w.setAttribute('fill', t >= T.lights[+w.dataset.i] ? '#ffd27a' : '#1d3024'));
+    $$('#sC .hw, #sC .hg').forEach(w => { const i = +w.dataset.i; if (i >= 0) w.setAttribute('opacity', t >= T.lights[i] ? 1 : 0); });
+    $('#smC').innerHTML = smoke(SMK.C, t); bulbs(t, '#sC');
     const l1 = expoOut(prog(t, T.c1, T.c1 + .55)), l2 = expoOut(prog(t, T.c2, T.c2 + .55));
     const sp = $$('.tC .ln > span'); sp[0].style.transform = `translateY(${(1 - l1) * 100}%)`; sp[1].style.transform = `translateY(${(1 - l2) * 100}%)`;
   }
@@ -421,6 +695,7 @@ window.render = t => {
   let fl = 0; for (const [ft, a] of [[T.B, .85], [T.C, .7], [T.D, .8]]) if (t >= ft) fl = Math.max(fl, Math.exp(-(t - ft) * 5) * a);
   fl = Math.max(fl, .9 * prog(t, T.B - .12, T.B) * (t < T.B ? 1 : 0));
   $('.flash').style.opacity = fl;
+  GX.putImageData(GR[Math.floor(t * 30 + .001) % 6], 0, 0);
   return true;
 };
 window.ready = () => Promise.all([...document.images].map(i => i.complete ? Promise.resolve() : i.decode().catch(() => {})));
