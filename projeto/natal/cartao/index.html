@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Feliz Natal · família MRTI</title>
+<link rel="stylesheet" href="../../fonts/local.css">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0f1d15; }
+  #cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .pre { position: absolute; left: -9999px; top: 0; font: italic 600 40px 'Cormorant Garamond'; }
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<span class="pre">Pra sua casa, sua família, Feliz Natal! da família MRTI</span>
+<script>
+// Livro pop-up de papel: uma casinha de Natal pousando numa página creme. Motor escrito do zero a partir da ficha
+// do estilo livro-pop-up. Um relógio só: render(t) desenha o quadro inteiro a partir de t. Sem Math.random nem timers.
+
+// ---------------------------------------------------------------- tokens do estilo (nenhuma cor fora daqui)
+const W = 1080, H = 1920, DUR = 16, TAU = Math.PI * 2;
+const COR = { pagina: '#0f1d15', colina1: '#1a3024', colina2: '#24412f', pinho1: '#2f5a40', pinho2: '#264a35', verde: '#16281d', etiqueta: '#1d3527', preto: '#0a0f0b',
+  creme: '#f6f0e2', neve: '#f3ecdc', parede: '#efe4cc', ouro: '#d6b25a', ouroClaro: '#f0d488', ouroEscuro: '#a8873c', saco: '#8a6a35', vermelho: '#d2452f', pele: '#f0c8a6', barbante: '#c9a861', tinta: '#030604' };
+const FONTE = "'Cormorant Garamond'";
+const LINHAS = [
+  { txt: 'Pra sua casa,',   tam: 168, base: 600, x: 80,  cor: COR.creme,        t0: 2.5,  passo: 0.045, fim: 7.9 },
+  { txt: 'sua família,',    tam: 168, base: 800, x: 150, cor: COR.creme,        t0: 3.6,  passo: 0.045, fim: 8.05 },
+  { txt: 'Feliz',           tam: 270, base: 620, x: 70,  cor: COR.creme,        t0: 8.6,  passo: 0.06,  fim: 99 },
+  { txt: 'Natal!',          tam: 270, base: 890, x: 160, cor: COR.ouro,         t0: 9.6,  passo: 0.06,  fim: 99 },
+  { txt: 'da família MRTI', tam: 72,  base: 1004, x: 176, cor: COR.ouroClaro,    t0: 10.8, passo: 0.035, fim: 99 },
+];
+const CAM = { bx: 10, by: 5, emp: 0.015 };
+
+// ---------------------------------------------------------------- curvas e utilidades
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const CURVA = {
+  'back.out': x => { const s = 1.2; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); },
+  'power1.out': x => 1 - (1 - x), 'power2.out': x => 1 - (1 - x) * (1 - x), 'power3.out': x => 1 - Math.pow(1 - x, 3),
+  'power2.in': x => x * x, 'power2.inOut': x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2,
+  'power3.inOut': x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, 'sine.inOut': x => -(Math.cos(Math.PI * x) - 1) / 2,
+};
+const seg = (t, ini, dur, c) => CURVA[c || 'power2.out'](clamp((t - ini) / dur, 0, 1));
+const mix = (a, b, p) => a + (b - a) * p;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mistura = (a, b, p) => `rgb(${hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * p)).join(',')})`;
+const TINTA = hex(COR.tinta).join(',');
+function semente(s) { let a = s >>> 0; return () => { a = (a + 0x9E3779B9) | 0; let x = a ^ (a >>> 16); x = Math.imul(x, 0x21F0AAAD); x ^= x >>> 15; x = Math.imul(x, 0x735A2D97); x ^= x >>> 15; return (x >>> 0) / 4294967296; }; }
+const pulso = (t, s, d) => Math.sin(Math.PI * seg(t, s, d, 'sine.inOut'));
+const pousa = (t, t0, d, c) => [seg(t, t0, d, c || 'back.out'), 1 - seg(t, t0 + 0.25 * d, 0.85 * d, 'power2.inOut')];   // [p, levantamento]
+
+// ---------------------------------------------------------------- grão de papel (textura com semente)
+const G = 512, grao = document.createElement('canvas'); grao.width = grao.height = G;
+{
+  const g = grao.getContext('2d'), img = g.createImageData(G, G), r = semente(23), ondas = [];
+  for (let k = 0; k < 7; k++) ondas.push([1 + Math.floor(r() * 4), 1 + Math.floor(r() * 4), r() * TAU, 0.4 + r() * 0.6]);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    let m = 0; for (const [kx, ky, ph, a] of ondas) m += a * Math.sin(TAU * (kx * x / G + (ky * y / G) * (kx % 2 ? 1 : -1)) + ph);
+    const v = 128 + (r() - 0.5) * 64 + m * 3.5, i = (y * G + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); g.lineCap = 'round';
+  for (let f = 0; f < 70; f++) { const x = r() * G, y = r() * G, a = r() * TAU, l = 6 + r() * 18; g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.18)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .6) * l * .5, y + Math.sin(a + .6) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+}
+
+// ---------------------------------------------------------------- recortes à mão
+const treme = (pts, R, a = 1.3) => pts.map(([x, y]) => [x + (R() - .5) * a, y + (R() - .5) * a]);
+function linha(a, b, passo = 12) { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / passo)), o = []; for (let i = 0; i < n; i++) o.push([mix(a[0], b[0], i / n), mix(a[1], b[1], i / n)]); return o; }
+function recorte(cantos, sem, a) { const R = semente(sem); let pts = []; cantos.forEach((p, i) => pts = pts.concat(linha(p, cantos[(i + 1) % cantos.length]))); return treme(pts, R, a); }
+function disco(cx, cy, r, sem) {
+  const R = semente(sem), f = [R() * TAU, R() * TAU, R() * TAU], n = Math.ceil(TAU * r / 13), pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = r * (1 + .004 * Math.sin(3 * a + f[0]) + .0025 * Math.sin(7 * a + f[1]) + .0012 * Math.sin(15 * a + f[2])); pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
+  return treme(pts, R);
+}
+function ondulado(y0, amp, cl, sem, x0 = -1300, x1 = 2400) {
+  const R = semente(sem), pts = []; let x = x0;
+  while (x < x1) { const w = cl * (.72 + .56 * R()), a = amp * (.78 + .4 * R()), n = Math.ceil(w / 12); for (let i = 0; i < n; i++) { const u = i / n; pts.push([x + u * w, y0 - a * Math.pow(Math.sin(Math.PI * u), .75)]); } x += w; }
+  pts.push([x, y0], [x, 2300], [x0, 2300]);
+  return treme(pts, R);
+}
+function pinheiro(x, base, h, sem) {               // quatro andares em zigue-zague e um tronquinho
+  const w = h * .52, tiers = 4, dir = [], esq = [];
+  for (let i = 0; i < tiers; i++) {
+    const yTop = base - h + i * h * .2, yBot = base - h * .14 - (tiers - 1 - i) * h * .19, hw = w / 2 * (.42 + .58 * i / (tiers - 1));
+    if (i === 0) dir.push([x, yTop]);
+    dir.push([x + hw * (i ? .45 : .2), yTop + (yBot - yTop) * (i ? .15 : .3)], [x + hw, yBot], [x + hw * .38, yBot - h * .02]);
+    esq.unshift([x - hw * .38, yBot - h * .02], [x - hw, yBot], [x - hw * (i ? .45 : .2), yTop + (yBot - yTop) * (i ? .15 : .3)]);
+  }
+  const tronco = [[x + w * .06, base - h * .15], [x + w * .06, base], [x - w * .06, base], [x - w * .06, base - h * .15]];
+  return recorte(dir.slice(0, -1).concat(tronco, esq.slice(1)), sem);
+}
+function floco(r, sem) {                           // estrela de seis braços com farpas, recortada
+  const R = semente(sem), pts = [];
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * TAU - Math.PI / 2, P = (d, s) => [Math.cos(a) * d - Math.sin(a) * s, Math.sin(a) * d + Math.cos(a) * s];
+    pts.push(P(r * .22, -r * .1), P(r * .5, -r * .1), P(r * .66, -r * .3), P(r * .7, -r * .22), P(r * .6, -r * .08), P(r, -r * .06), P(r * 1.04, 0), P(r, r * .06), P(r * .6, r * .08), P(r * .7, r * .22), P(r * .66, r * .3), P(r * .5, r * .1), P(r * .22, r * .1));
+  }
+  return treme(pts, R, .8);
+}
+function folhaAzevinho(px, py, ang, comp, larg, sem) {   // folha com bordas pontudas, cabo no ponto (px, py)
+  const R = semente(sem), a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), P = (x, y) => [px + x * ca - y * sa, py + x * sa + y * ca];
+  const cima = [], baixo = [], n = 7;
+  for (let i = 0; i <= n * 2; i++) {
+    const u = i / (n * 2), w = Math.pow(Math.sin(Math.PI * Math.pow(u, .9)), .8) * larg / 2, ponta = i % 2 ? 1.25 : .78;
+    cima.push(P(u * comp, -w * (i > 0 && i < n * 2 ? ponta : 1))); baixo.push(P(u * comp, w * (i > 0 && i < n * 2 ? ponta : 1)));
+  }
+  const nerv = [P(-30, 0), P(comp * .9, 0)];
+  return { polis: [treme(cima.concat(baixo.reverse()), R), treme([P(-60, -4), P(6, -4), P(6, 4), P(-60, 4)], R)], nerv };
+}
+
+// ---------------------------------------------------------------- a cena (de trás para a frente)
+const papel = (polis, cor, prof, origem, extra) => Object.assign({ polis: Array.isArray(polis[0][0]) ? polis : [polis], cor, prof, origem, filete: mistura(cor, '#FFFFFF', .42) }, extra || {});
+const COLINAS = [
+  papel(disco(800, 2010, 770, 20), COR.colina1, .2, [800, 1240], { tIn: 0.0 }),
+  papel(disco(150, 2090, 720, 21), COR.colina2, .3, [150, 1370], { tIn: 0.3 }),
+  papel(disco(720, 2260, 780, 22), COR.neve, .4, [720, 1480], { tIn: 0.6 }),
+];
+const PINHEIROS = [
+  papel(pinheiro(120, 1640, 590, 30), COR.pinho1, .5, [120, 1640], { tIn: .8, lado: -1 }),
+  papel(pinheiro(995, 1650, 480, 32), COR.pinho2, .45, [995, 1650], { tIn: 1.0, lado: 1 }),
+];
+// a casa: x central, base, largura, altura da parede
+const HX = 735, HB = 1584, HW = 330, HH = 220, HT = HB - HH;
+const CASA = {
+  chamine: papel(recorte([[HX + 66, HT - 150], [HX + 112, HT - 150], [HX + 112, HT - 40], [HX + 66, HT - 40]], 40), COR.verde, .5, [HX, HB]),
+  chamineNeve: papel(recorte([[HX + 58, HT - 150], [HX + 62, HT - 166], [HX + 89, HT - 172], [HX + 116, HT - 166], [HX + 120, HT - 150]], 41), COR.neve, .5, [HX, HB]),
+  parede: papel(recorte([[HX - HW / 2, HT], [HX + HW / 2, HT], [HX + HW / 2, HB], [HX - HW / 2, HB]], 42), COR.parede, .5, [HX, HB]),
+  telhado: papel(recorte([[HX - HW / 2 - 40, HT + 14], [HX, HT - 190], [HX + HW / 2 + 40, HT + 14]], 43), COR.verde, .5, [HX, HB]),
+  porta: papel(recorte([[HX - 36, HB], [HX - 36, HB - 96], [HX - 26, HB - 118], [HX, HB - 128], [HX + 26, HB - 118], [HX + 36, HB - 96], [HX + 36, HB]], 44), COR.ouroEscuro, .5, [HX, HB]),
+  janelas: [-1, 1].map((s, i) => { const cx = HX + s * 102, cy = HT + 92; return { cx, cy,
+    luz: papel(recorte([[cx - 36, cy - 42], [cx + 36, cy - 42], [cx + 36, cy + 42], [cx - 36, cy + 42]], 45 + i), COR.ouroClaro, .5, [HX, HB]),
+    abas: [-1, 1].map((d, j) => papel(recorte([[cx, cy - 42], [cx + d * 37, cy - 42], [cx + d * 37, cy + 42], [cx, cy + 42]], 50 + i * 2 + j), COR.verde, .52, [cx + d * 37, cy], { d })) }; }),
+};
+{ // neve sobre o telhado: tira com festões por baixo
+  const R = semente(47), cima = [], baixo = [], A = [HX - HW / 2 - 46, HT + 10], B = [HX, HT - 198], C = [HX + HW / 2 + 46, HT + 10];
+  for (const [p, q] of [[A, B], [B, C]]) for (let i = 0; i <= 16; i++) { const u = i / 16, x = mix(p[0], q[0], u), y = mix(p[1], q[1], u); cima.push([x, y - 4]); baixo.push([x, y + 24 + 10 * Math.abs(Math.sin(u * Math.PI * 4 + R()))]); }
+  CASA.telhadoNeve = papel(treme(cima.concat(baixo.reverse()), R), COR.neve, .52, [HX, HB]);
+  CASA.monte = papel(ondulado(HB + 18, 26, 80, 48, HX - 260, HX + 260).slice(0, -3).concat([[HX + 260, HB + 18], [HX + 260, HB + 120], [HX - 260, HB + 120]]), COR.neve, .6, [HX, HB + 40]);
+}
+const FAIXAS = [
+  papel(ondulado(1700, 46, 300, 60), COR.neve, .7, [540, 1700], { tIn: 1.6, dir: 1, fase: 0 }),
+  papel(ondulado(1800, 52, 260, 61), COR.colina2, .8, [540, 1800], { tIn: 1.9, dir: -1, fase: .5 }),
+  papel(ondulado(1880, 40, 220, 62), COR.preto, .9, [540, 1880], { tIn: 2.2, dir: 1, fase: .25 }),
+];
+const AZEVINHO = [
+  { p: [1100, -30], ang: 150, comp: 470, larg: 190, cor: COR.ouro, prof: 1.0, tIn: 4.8 },
+  { p: [1100, -30], ang: 116, comp: 400, larg: 165, cor: COR.ouroEscuro, prof: .95, tIn: 4.92 },
+  { p: [1100, -30], ang: 176, comp: 330, larg: 140, cor: COR.ouroClaro, prof: 1.04, tIn: 5.04 },
+].map((o, i) => { const f = folhaAzevinho(o.p[0], o.p[1], o.ang, o.comp, o.larg, 70 + i); return papel(f.polis, o.cor, o.prof, o.p, Object.assign({ i, nerv: f.nerv, nervCor: mistura(o.cor, COR.tinta, .45) }, o)); });
+const FRUTAS = [[972, 128, 26], [1012, 156, 23], [962, 170, 20]].map(([x, y, r], i) => papel(disco(x, y, r, 80 + i), COR.vermelho, 1.08, [x, y], { tIn: 5.2 + i * .06 }));
+const ETIQUETA = (() => {
+  const px = 850, py = 150, w = 420, h = 290, x0 = px - w / 2, y0 = 286;
+  return { px, py, x0, y0, w, h,
+    corpo: papel(recorte([[x0 + 46, y0], [x0 + w - 46, y0], [x0 + w, y0 + 40], [x0 + w, y0 + h], [x0, y0 + h], [x0, y0 + 40]], 90), COR.preto, 1.1, [px, py], { tIn: 12.0 }),
+    furo: disco(px, y0 + 26, 9, 91),
+    laco: [papel(recorte([[px, y0 + 24], [px - 44, y0 + 2], [px - 50, y0 + 40]], 92), COR.vermelho, 1.12, [px, py]), papel(recorte([[px, y0 + 24], [px + 44, y0 + 2], [px + 50, y0 + 40]], 93), COR.vermelho, 1.12, [px, py]),
+      papel(disco(px, y0 + 24, 10, 94), COR.vermelho, 1.12, [px, py])] };
+})();
+const FLOCOS = (() => { const R = semente(5); return Array.from({ length: 13 }, (_, i) => { const r = 14 + R() * 26, prof = .35 + R() * .7;
+  return { forma: floco(r, 100 + i), r, prof, x: 40 + R() * 1000, y0: R() * 2100, v: 55 + 70 * prof, giro: (R() - .5) * 1.2, fase: R() * TAU, t0: .4 + R() * 1.8, cor: COR.creme }; }); })();
+
+// ---------------------------------------------------------------- Papai Noel de papel (acena com a mão)
+const SX = 318, SB = 1654, SP = [SX - 84, SB - 292];
+function oval(cx, cy, rx, ry, sem, bumps = 0, amp = 0) {
+  const R = semente(sem), n = Math.ceil(TAU * Math.max(rx, ry) / 10), pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU, k = 1 + amp * Math.abs(Math.sin(bumps * a / 2)); pts.push([cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)]); }
+  return treme(pts, R);
+}
+const rel = (pts) => pts.map(([x, y]) => [SX + x, SB + y]);
+const NOEL = (() => {
+  const P = (pts, cor, sem, extra) => papel(recorte(rel(pts), sem), cor, .62, [SX, SB], extra);
+  const barba = [], R = semente(130);
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI, k = 1 + .1 * Math.abs(Math.sin(5 * a)); barba.push([SX + 76 * k * Math.cos(a), SB - 338 + 100 * k * Math.sin(a)]); }
+  [[-62, -352], [-30, -334], [0, -328], [30, -334], [62, -352]].reverse().forEach(([x, y]) => barba.push([SX + x, SB + y]));
+  const pelo = []; for (let i = 0; i <= 14; i++) pelo.push([SX - 128 + i * 256 / 14, SB - 80 + 5 * Math.sin(i * 1.7)]);
+  for (let i = 14; i >= 0; i--) pelo.push([SX - 132 + i * 264 / 14, SB - 30 + 4 * Math.sin(i * 2.3)]);
+  const aba = []; for (let i = 0; i <= 10; i++) aba.push([SX - 70 + i * 14, SB - 414 + 4 * Math.sin(i * 2.1)]);
+  for (let i = 10; i >= 0; i--) aba.push([SX - 72 + i * 14.4, SB - 380 + 4 * Math.sin(i * 1.9)]);
+  return {
+    saco: papel(oval(SX + 196, SB - 116, 94, 104, 131), COR.saco, .6, [SX, SB]),
+    sacoBoca: P([[176, -208], [216, -208], [228, -238], [164, -238]], mistura(COR.saco, COR.tinta, .2), 132),
+    sacoLaco: P([[172, -214], [220, -214], [222, -200], [170, -200]], COR.ouro, 133),
+    botas: [P([[-118, -2], [-112, -22], [-92, -38], [-22, -38], [-18, 2], [-110, 4]], COR.preto, 134), P([[118, -2], [112, -22], [92, -38], [22, -38], [18, 2], [110, 4]], COR.preto, 135)],
+    bracoD: P([[80, -300], [108, -298], [152, -206], [146, -182], [120, -182], [90, -260]], COR.vermelho, 136),
+    punhoD: P([[118, -198], [152, -208], [158, -180], [122, -170]], COR.creme, 137),
+    luvaD: papel(oval(SX + 142, SB - 160, 21, 20, 138), COR.preto, .62, [SX, SB]),
+    casaco: P([[-92, -300], [-60, -318], [0, -326], [60, -318], [92, -300], [104, -260], [114, -200], [122, -130], [128, -70], [130, -40], [90, -34], [0, -30], [-90, -34], [-130, -40], [-128, -70], [-122, -130], [-114, -200], [-104, -260]], COR.vermelho, 139),
+    pelo: papel(treme(pelo, R), COR.creme, .62, [SX, SB]),
+    faixa: P([[-15, -318], [15, -318], [15, -76], [-15, -76]], COR.creme, 140),
+    cinto: P([[-117, -178], [117, -178], [119, -140], [-119, -140]], COR.preto, 141),
+    rosto: papel(oval(SX, SB - 354, 56, 58, 142), COR.pele, .62, [SX, SB]),
+    barba: papel(treme(barba, R), COR.creme, .62, [SX, SB]),
+    bigode: [papel(oval(SX - 22, SB - 332, 26, 12, 143), COR.creme, .62, [SX, SB]), papel(oval(SX + 22, SB - 332, 26, 12, 144), COR.creme, .62, [SX, SB])],
+    nariz: papel(oval(SX, SB - 346, 12, 11, 145), mistura(COR.pele, COR.vermelho, .3), .62, [SX, SB]),
+    gorro: P([[-60, -392], [-52, -430], [-28, -462], [8, -480], [50, -476], [86, -456], [108, -430], [114, -414], [96, -418], [72, -438], [40, -446], [50, -420], [60, -392]], COR.vermelho, 146),
+    aba: papel(treme(aba, R), COR.creme, .62, [SX, SB]),
+    pompom: papel(oval(SX + 116, SB - 410, 22, 22, 147, 10, .08), COR.creme, .62, [SX, SB]),
+    // braço que acena: desenhado apontando para a direita a partir do ombro, girado em volta do ombro
+    bracoE: papel(recorte([[0, -24], [96, -22], [112, -12], [112, 14], [96, 24], [0, 26]].map(([x, y]) => [SP[0] + x, SP[1] + y]), 148), COR.vermelho, .62, SP),
+    punhoE: papel(recorte([[96, -27], [124, -27], [124, 27], [96, 27]].map(([x, y]) => [SP[0] + x, SP[1] + y]), 149), COR.creme, .62, SP),
+    luvaE: [papel(oval(SP[0] + 144, SP[1], 25, 23, 150), COR.preto, .62, SP), papel(oval(SP[0] + 136, SP[1] - 24, 10, 12, 151), COR.preto, .62, SP)],
+  };
+})();
+const ACENOS = [[2.75, 4.35], [6.0, 7.7], [12.2, 99]];
+const FUMACA = [0, 1, 2].map(i => ({ forma: disco(0, 0, 20 + i * 7, 110 + i), fase: i / 3 }));
+
+// ---------------------------------------------------------------- desenho
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+let GRAO = null, LOGO = null, letras = null;
+function caminho(polis) { c.beginPath(); for (const pts of polis) { pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); } }
+function sombra(L, k = 1) { L = clamp(L, 0, 1.2); return [[(3 + 16 * L) * k, (5 + 30 * L) * k, (6 + 34 * L) * k, .62 - .2 * L], [.8 * k, 1.6 * k, 1.4 * k, .55 * (1 - Math.min(1, L))]]; }
+function camera(t, prof) {
+  const bx = CAM.bx * Math.sin(TAU * t / DUR) * prof, by = CAM.by * Math.sin(TAU * (t / DUR + .25)) * prof, e = 1 + CAM.emp * prof * seg(t, 0, DUR, 'sine.inOut');
+  c.translate(540, 1100); c.scale(e, e); c.translate(-540 + bx, -1100 + by);
+}
+// uma folha de papel: deslocamento, escala (sx, sy), giro em torno da origem, levantamento L
+function folha(f, t, o = {}) {
+  const { x = 0, y = 0, sx = 1, sy = sx, rot = 0, L = 0, cor = f.cor } = o;
+  c.save(); camera(t, f.prof); if (o.pre) o.pre();
+  c.translate(x + f.origem[0], y + f.origem[1]); c.rotate(rot * Math.PI / 180); c.scale(sx, sy); c.translate(-f.origem[0], -f.origem[1]);
+  for (const [ox, oy, blur, a] of sombra(L)) { c.save(); c.shadowColor = `rgba(${TINTA},${a})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = f.filete; caminho(f.polis); c.fill(); c.restore(); }
+  c.fillStyle = f.filete; caminho(f.polis); c.fill();
+  c.save(); c.translate(.8, 2.4); c.fillStyle = cor; caminho(f.polis); c.fill(); c.restore();
+  c.save(); caminho(f.polis); c.clip();
+  if (f.nerv) { c.strokeStyle = f.nervCor; c.lineWidth = 3; c.globalAlpha = .55; c.beginPath(); c.moveTo(...f.nerv[0]); c.lineTo(...f.nerv[1]); c.stroke(); c.globalAlpha = 1; }
+  if (o.dentro) o.dentro();
+  c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .62; c.fillStyle = GRAO; c.fillRect(-1200, -1200, 3600, 4400);
+  c.restore(); c.restore();
+}
+function medirLetras() {
+  letras = []; const R = semente(77);
+  for (const L of LINHAS) {
+    c.font = `italic 600 ${L.tam}px ${FONTE}`; let x = L.x, k = 0;
+    for (const ch of L.txt) { const w = c.measureText(ch).width; if (ch !== ' ') { letras.push({ ch, x, w, L, k, rot: (R() - .5) * 16, dx: (R() - .5) * 40, dy: -20 - R() * 40 }); k++; } x += w + .005 * L.tam; }
+  }
+}
+function desenhaLetras(t) {
+  c.save(); camera(t, .6);
+  for (const l of letras) {
+    const L = l.L, ti = L.t0 + l.k * L.passo, to = L.fim + l.k * L.passo * .8;
+    const pIn = seg(t, ti, .6, 'back.out'), a = seg(t, ti, .16, 'power1.out');
+    const Lin = 1 - seg(t, ti + .12, .5, 'power2.inOut'), Lout = seg(t, to, .22, 'power2.out'), q = seg(t, to + .06, .42, 'power2.in');
+    const saindo = t >= to, lev = saindo ? Lout : Lin, op = saindo ? 1 - seg(t, to + .3, .18, 'power1.out') : a;
+    if (op <= .001) continue;
+    const esc = 1 + .32 * (1 - pIn) + .36 * q + .03 * lev, x = l.dx * (1 - pIn) - l.dx * q, y = l.dy * (1 - pIn) + l.dy * 1.2 * q, rot = (l.rot * (1 - pIn) - l.rot * q) * Math.PI / 180;
+    const ks = L.tam / 230 * .55, ox = l.x + l.w / 2, oy = L.base - .3 * L.tam;
+    c.save(); c.globalAlpha = op; c.translate(ox + x, oy + y); c.rotate(rot); c.scale(esc, esc); c.translate(-ox, -oy);
+    c.font = `italic 600 ${L.tam}px ${FONTE}`; c.textBaseline = 'alphabetic'; c.fillStyle = L.cor;
+    for (const [sx, sy, blur, al] of [[(3 + 16 * lev) * ks, (5 + 30 * lev) * ks, (6 + 30 * lev) * ks, .6 - .2 * lev], [.7 * ks, 1.4 * ks, 1.2 * ks, .55 * (1 - Math.min(1, lev))]]) {
+      c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = sx; c.shadowOffsetY = sy; c.fillText(l.ch, l.x, L.base); }
+    c.shadowColor = 'transparent'; c.fillText(l.ch, l.x, L.base); c.restore();
+  }
+  c.restore();
+}
+function flocos(t, frente) {
+  for (const f of FLOCOS) {
+    if ((f.prof > .7) !== frente || t < f.t0) continue;
+    const a = seg(t, f.t0, .5, 'power1.out'), y = ((f.y0 + f.v * t) % 2140) - 110, x = f.x + 26 * Math.sin(t * .7 + f.fase) * f.prof;
+    c.save(); camera(t, f.prof); c.globalAlpha = a; c.translate(x, y); c.rotate(f.giro * t + f.fase);
+    const k = .5 + .5 * f.prof;
+    for (const [ox, oy, blur, al] of sombra(.25 + .5 * f.prof, k)) { c.save(); c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = f.cor; caminho([f.forma]); c.fill(); c.restore(); }
+    c.fillStyle = f.cor; caminho([f.forma]); c.fill(); c.restore();
+  }
+}
+
+window.setup = async () => {
+  await document.fonts.load(`italic 600 100px ${FONTE}`);
+  LOGO = new Image(); LOGO.src = '../../brand/lockup.png'; await LOGO.decode();
+  GRAO = c.createPattern(grao, 'repeat'); medirLetras(); return true;
+};
+window.ready = () => Promise.resolve(true);
+
+window.render = t => {
+  c.save();
+  c.fillStyle = COR.pagina; c.fillRect(0, 0, W, H);
+  const vin = c.createRadialGradient(470, 760, 400, 470, 760, 1500); vin.addColorStop(.45, `rgba(${TINTA},0)`); vin.addColorStop(1, `rgba(${TINTA},.42)`);
+  c.fillStyle = vin; c.fillRect(0, 0, W, H);
+  c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .9; c.fillStyle = GRAO; c.fillRect(0, 0, W, H); c.restore();
+
+  flocos(t, false);
+  c.save(); c.translate(540, 1920); c.scale(1.16, 1.16); c.translate(-540, -1920);   // a cena maior, presa ao pé da página
+  // colinas sobem de baixo e respiram no fim
+  COLINAS.forEach((f, i) => { const [p, L1] = pousa(t, f.tIn, .8), b = pulso(t, 13.0 + .25 * i, .9);
+    folha(f, t, { y: (1 - p) * 900 - 12 * b, sx: 1 + .035 * L1 + .005 * b, L: L1 + .5 * b }); });
+  // pinheiros levantam na dobra
+  PINHEIROS.forEach((f, i) => { const [p, L1] = pousa(t, f.tIn, .7), b = pulso(t, 13.4 + .2 * i, .8);
+    if (p <= 0) return; folha(f, t, { rot: f.lado * 80 * (1 - p) + .8 * Math.sin(t * 1.3 + i) * (p > .99 ? 1 : 0), sx: 1 + .03 * L1, L: L1 * .9 + .45 * b }); });
+  // a casa sobe da dobra
+  { const [p, L1] = pousa(t, 1.2, .8), b = pulso(t, 13.8, 1.0), sy = .55 + .45 * p, Lc = L1 + .55 * b, yb = -10 * b;
+    if (p > 0) {
+      const o = { y: yb, sy, sx: 1 + .02 * L1, L: Lc };
+      folha(CASA.chamine, t, o); folha(CASA.chamineNeve, t, o);
+      // fumacinha de papel
+      FUMACA.forEach((m, i) => { const ph = (t * .32 + m.fase) % 1, on = seg(t, 6.4 + i * .3, .6, 'power2.out');
+        if (on <= 0) return; const mx = HX + 89 + 64 * ph + 8 * Math.sin(TAU * ph + i), my = HT - 186 - 96 * ph + yb;
+        c.save(); camera(t, .5); c.globalAlpha = on * Math.sin(Math.PI * ph); c.translate(mx, my); c.scale(.7 + .6 * ph, .7 + .6 * ph);
+        for (const [ox, oy, blur, al] of sombra(.4)) { c.save(); c.shadowColor = `rgba(${TINTA},${al})`; c.shadowBlur = blur; c.shadowOffsetX = ox; c.shadowOffsetY = oy; c.fillStyle = COR.creme; caminho([m.forma]); c.fill(); c.restore(); }
+        c.fillStyle = COR.creme; caminho([m.forma]); c.fill(); c.restore(); });
+      folha(CASA.parede, t, o);
+      const abre = seg(t, 6.0, .5, 'power3.out');
+      CASA.janelas.forEach(j => {
+        folha(j.luz, t, Object.assign({}, o, { cor: abre > 0 ? COR.ouroClaro : mistura(COR.ouroClaro, COR.tinta, .62), dentro: () => {
+          c.strokeStyle = COR.verde; c.lineWidth = 6; c.beginPath(); c.moveTo(j.cx, j.cy - 42); c.lineTo(j.cx, j.cy + 42); c.moveTo(j.cx - 36, j.cy); c.lineTo(j.cx + 36, j.cy); c.stroke(); } }));
+        j.abas.forEach(a => folha(a, t, { y: yb, sx: (1 - .78 * abre) * (1 + .02 * L1), sy, L: Lc + .5 * Math.sin(Math.PI * abre) }));
+      });
+      folha(CASA.porta, t, Object.assign({}, o, { dentro: () => { c.fillStyle = COR.ouroClaro; c.beginPath(); c.arc(HX + 22, HB - 52, 5, 0, TAU); c.fill(); } }));
+      folha(CASA.telhado, t, o); folha(CASA.telhadoNeve, t, o);
+    }
+    const [pm, Lm] = pousa(t, 1.5, .7); folha(CASA.monte, t, { y: (1 - pm) * 220, L: Lm + .4 * b });
+  }
+
+  // Papai Noel levanta da dobra e acena
+  { const [p, L1] = pousa(t, 2.0, .75), b = pulso(t, 13.6, .9);
+    if (p > 0) {
+      let up = 0; for (const [a, z] of ACENOS) up = Math.max(up, Math.min(seg(t, a, .35, 'power2.inOut'), 1 - seg(t, z, .35, 'power2.inOut')));
+      const hop = 6 * up * Math.abs(Math.sin(TAU * 1.6 * t / 2));
+      const pre = () => { c.translate(SX, SB); c.rotate(-80 * (1 - p) * Math.PI / 180); c.translate(-SX, -SB - 10 * b - hop); };
+      const o = { pre, L: L1 * .9 + .45 * b }, N = NOEL;
+      [N.saco, N.sacoBoca, N.sacoLaco, ...N.botas, N.bracoD, N.punhoD, N.luvaD, N.casaco, N.pelo, N.faixa].forEach(f => folha(f, t, o));
+      folha(N.cinto, t, Object.assign({}, o, { dentro: () => { c.strokeStyle = COR.ouro; c.lineWidth = 7; c.strokeRect(SX - 22, SB - 178, 44, 38); } }));
+      folha(N.rosto, t, Object.assign({}, o, { dentro: () => {
+        c.strokeStyle = COR.preto; c.lineWidth = 5; c.lineCap = 'round';
+        for (const s of [-1, 1]) { c.beginPath(); c.arc(SX + s * 21, SB - 362, 9, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+        c.fillStyle = mistura(COR.vermelho, COR.pele, .5); for (const s of [-1, 1]) { c.beginPath(); c.arc(SX + s * 36, SB - 342, 11, 0, TAU); c.fill(); } } }));
+      [N.barba, ...N.bigode, N.nariz, N.gorro, N.aba, N.pompom].forEach(f => folha(f, t, o));
+      const ang = mix(112, 214, up) + up * 16 * Math.sin(TAU * 1.6 * t);
+      [N.bracoE, N.punhoE, ...N.luvaE].forEach(f => folha(f, t, Object.assign({}, o, { rot: ang })));
+    }
+  }
+  // faixas de neve deslizam das laterais
+  for (const f of FAIXAS) { const p = seg(t, f.tIn, .85, 'power3.out'), L1 = 1 - seg(t, f.tIn + .3, .7, 'power2.inOut');
+    folha(f, t, { x: f.dir * (1 - p) * 2600 + 16 * Math.sin(TAU * (t / 8 + f.fase)), y: 5 * Math.sin(TAU * (t / 8 + f.fase + .25)), L: L1 }); }
+  c.restore();
+  flocos(t, true);
+  // letras
+  desenhaLetras(t);
+  // azevinho gira do canto de cima e as frutinhas pousam
+  for (const f of AZEVINHO) { const [p, L1] = pousa(t, f.tIn, .7); if (p <= 0) continue;
+    folha(f, t, { rot: 105 * (1 - p) + 1.4 * Math.sin(t * 1.1 + f.i) - 5 * pulso(t, 14.2 + .1 * f.i, .8), sx: 1 + .04 * L1, L: L1 * .9 }); }
+  // etiqueta da família MRTI desce girando no barbante (desenhada antes das frutas: fica pendurada atrás do azevinho)
+  const E = ETIQUETA, [pe, Le] = pousa(t, E.corpo.tIn, .9);
+  if (pe > 0) {
+    const rot = -70 * (1 - pe) + 2.2 * Math.sin(TAU * (t - E.corpo.tIn) / 3.2) * seg(t, E.corpo.tIn + .6, 1, 'power2.out'), b = pulso(t, 14.6, .9), L = Le + .5 * b;
+    c.save(); camera(t, 1.1); c.translate(E.px, E.py); c.rotate(rot * Math.PI / 180); c.translate(-E.px, -E.py);
+    c.strokeStyle = COR.barbante; c.lineWidth = 3.2; c.beginPath(); c.moveTo(E.px, E.py - 200); c.quadraticCurveTo(E.px + 4, E.py + 80, E.px, E.y0 + 30); c.stroke(); c.restore();
+    const o = { rot, L };
+    folha(E.corpo, t, Object.assign({}, o, { dentro: () => {
+      c.fillStyle = COR.pagina; caminho([E.furo]); c.fill();
+      const bw = 350, bh = bw * LOGO.height / LOGO.width; c.drawImage(LOGO, E.px - bw / 2 + 6, E.y0 + 58, bw, bh);
+      c.strokeStyle = COR.ouro; c.lineWidth = 2.5; c.setLineDash([8, 7]); c.strokeRect(E.x0 + 14, E.y0 + 46, E.w - 28, E.h - 60); c.setLineDash([]); } }));
+    E.laco.forEach(f => folha(f, t, o));
+  }
+  for (const f of FRUTAS) { const [p, L1] = pousa(t, f.tIn, .5); if (p <= 0) continue; folha(f, t, { y: -(1 - p) * 60, sx: .7 + .3 * p, L: L1 }); }
+  c.restore();
+  return true;
+};
+</script>
+</body>
+</html>
